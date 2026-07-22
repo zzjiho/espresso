@@ -182,6 +182,20 @@ test('mode-tracker ignores ordinary sentences', () => {
   assert.strictEqual(mode, null);
 });
 
+test('mode-tracker re-injects a one-line reminder on ordinary prompts', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'espresso-hook-'));
+  fs.writeFileSync(path.join(dir, '.espresso-active'), 'ultra');
+  const { stdout } = runHookInDir(dir, 'espresso-mode-tracker.js', { prompt: 'why is the build red?' });
+  assert.ok(stdout.includes('level: ultra'), 'reminder missing or wrong level');
+});
+
+test('mode-tracker stays silent on ordinary prompts when off is stored', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'espresso-hook-'));
+  fs.writeFileSync(path.join(dir, '.espresso-active'), 'off');
+  const { stdout } = runHookInDir(dir, 'espresso-mode-tracker.js', { prompt: 'why is the build red?' });
+  assert.strictEqual(stdout, '', 'reminder injected despite off');
+});
+
 test('mode-tracker survives broken input', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'espresso-hook-'));
   const out = execFileSync('node', [path.join(ROOT, 'hooks', 'espresso-mode-tracker.js')], {

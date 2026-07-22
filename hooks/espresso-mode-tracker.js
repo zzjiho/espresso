@@ -66,6 +66,15 @@ function finish() {
     if (isDeactivationCommand(prompt)) {
       setMode('off');
       writeHookOutput('UserPromptSubmit', 'off', 'ESPRESSO OFF');
+      return;
+    }
+
+    // One-line reinjection on every ordinary prompt — the SessionStart rules
+    // dilute as the context grows and the model drifts back to padding.
+    const current = normalizeMode(readMode()) || getDefaultMode();
+    if (current !== 'off') {
+      writeHookOutput('UserPromptSubmit', current,
+        `ESPRESSO ACTIVE — level: ${current} (${LEVEL_HINTS[current]}). Conclusion first, three bullets max, no padding.`);
     }
   } catch (e) {
     // Silent fail — a hook must never block the session.
