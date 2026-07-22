@@ -78,10 +78,13 @@ espresso가 손대지 않는 것:
 
 ```
 /plugin marketplace add zzjiho/espresso
-/plugin install espresso
 ```
 
-새 세션을 연다. `/espresso`는 현재 레벨을 보여주고, `/espresso ultra`는 전환한다. 끌 땐 `stop espresso` 또는 `normal mode`라고 말한다.
+```
+/plugin install espresso@espresso
+```
+
+(두 명령은 프롬프트를 나눠서 하나씩 보낸다.) 새 세션을 연다. `/espresso`는 현재 레벨을 보여주고, `/espresso ultra`는 전환한다. 끌 땐 `stop espresso` 또는 `normal mode`라고 말한다.
 
 기본 레벨은 환경변수로 바꾼다 (세션 단위):
 
@@ -91,7 +94,12 @@ export ESPRESSO_DEFAULT_MODE=ultra    # lite | full | ultra | off
 
 ### Codex
 
-이 repo를 Codex 플러그인으로 지정하면 `skills/`에서 규칙을 읽는다. (라이프사이클 훅 없음 — 레벨은 대화로 전환.)
+```bash
+codex plugin marketplace add zzjiho/espresso
+codex plugin add espresso@espresso
+```
+
+`skills/`에서 규칙을 읽는다. (라이프사이클 훅 없음 — 레벨은 대화로 전환.)
 
 ### Cursor / Windsurf / 기타 규칙 파일 에이전트
 
@@ -99,17 +107,22 @@ export ESPRESSO_DEFAULT_MODE=ultra    # lite | full | ultra | off
 
 ### Gemini CLI
 
+```bash
+gemini extensions install https://github.com/zzjiho/espresso
+```
+
 확장이 repo 루트의 `AGENTS.md`를 읽는다.
 
 > **슬래시 명령(`/espresso ...`)은 Claude Code 전용이다.** 다른 도구에서는 레벨 이름 — "lite", "full", "ultra" — 이나 "stop espresso"를 대화 중에 말해서 바꾼다.
 
 ### 삭제
 
-```
-/plugin remove espresso
-```
-
-룰 파일 도구에서는 복사한 룰 파일을 지운다.
+| 도구 | 명령 |
+|---|---|
+| Claude Code | `/plugin remove espresso` |
+| Codex | `codex plugin remove espresso` |
+| Gemini CLI | `gemini extensions uninstall espresso` |
+| Cursor / Windsurf / 룰 파일 도구 | 복사한 룰 파일 삭제 |
 
 espresso는 플러그인 폴더 밖에 상태 두 개를 남긴다 — 깨끗이 지우려면 같이 삭제한다:
 

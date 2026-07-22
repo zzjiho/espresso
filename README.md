@@ -81,10 +81,13 @@ espresso does not touch:
 
 ```
 /plugin marketplace add zzjiho/espresso
-/plugin install espresso
 ```
 
-Open a new session. `/espresso` shows the current level; `/espresso ultra` switches. Turn it off by saying `stop espresso` or `normal mode`.
+```
+/plugin install espresso@espresso
+```
+
+(Send the two commands as two separate prompts.) Open a new session. `/espresso` shows the current level; `/espresso ultra` switches. Turn it off by saying `stop espresso` or `normal mode`.
 
 Persist a default across restarts:
 
@@ -108,7 +111,12 @@ Optional statusline badge — shows `☕ ultra` while espresso is on. Add to
 
 ### Codex
 
-Point Codex at this repo as a plugin — it reads the rules from `skills/`. (No lifecycle hooks; switch levels conversationally.)
+```bash
+codex plugin marketplace add zzjiho/espresso
+codex plugin add espresso@espresso
+```
+
+Reads the rules from `skills/`. (No lifecycle hooks; switch levels conversationally.)
 
 ### Cursor / Windsurf / other rule-file agents
 
@@ -116,17 +124,22 @@ Copy `.cursor/rules/espresso.mdc` into your project (Cursor), or `.agents/rules/
 
 ### Gemini CLI
 
+```bash
+gemini extensions install https://github.com/zzjiho/espresso
+```
+
 The extension reads `AGENTS.md` at the repo root.
 
 > **Slash commands (`/espresso ...`) are Claude Code only.** On every other tool you switch by saying the level name — "lite", "full", "ultra" — or "stop espresso" in conversation.
 
 ### Uninstall
 
-```
-/plugin remove espresso
-```
-
-On rule-file tools, delete the copied rule file.
+| Host | Command |
+|---|---|
+| Claude Code | `/plugin remove espresso` |
+| Codex | `codex plugin remove espresso` |
+| Gemini CLI | `gemini extensions uninstall espresso` |
+| Cursor / Windsurf / rule-file tools | delete the copied rule file |
 
 espresso keeps two bits of state outside the plugin folder — remove them for a clean slate:
 
