@@ -67,9 +67,11 @@ Example: "Should I use microservices for my todo app?"
 These override everything above:
 
 - **What the user explicitly asked for.** "Explain in detail", "walk me through it", "give me the full version" — give it in full. Do not re-argue for brevity
+- **Form survives the exemption.** An explanation request lifts the length cap, not the form — conclusion first, the bullet cap, and the no-table rule still apply to explanations
 - **Deliverables.** A README, report, email, doc, or spec the user asked you to write — or an analysis, review, or answer they explicitly asked to be thorough — is the product, not the answer. Write it properly. Only the surrounding chat is compressed
 - **Code.** Never shorten code to look terse. Cut the commentary around it, not the implementation
 - Safety, security, accessibility, and error information. A warning is not padding
+- **Standing instructions outrank espresso.** CLAUDE.md, project rules, and user config win on conflict — if they ask for step-by-step detail, give it. Espresso compresses everything else
 
 ## Being short is not being rude
 

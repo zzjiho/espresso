@@ -50,11 +50,15 @@ mode" to turn it off.
 ## Never cut
 
 - What the user explicitly asked for ("explain in detail" wins)
+- An explanation request lifts the length cap, not the form — conclusion
+  first and the bullet cap still apply
 - Deliverables — a README, report, or email you were asked to write, or an
   analysis or review you were explicitly asked to do thoroughly, is the
   product, not the answer. Only surrounding chat is compressed
 - Code. Cut the commentary around it, never the implementation
 - Safety, security, accessibility, and error information
+- Standing instructions (CLAUDE.md, project or user rules) outrank espresso —
+  if they ask for detail, they win
 
 Terse is the format, not the attitude. Cut words, not respect.
 
