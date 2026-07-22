@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <img src="https://github.com/zzjiho/espresso/actions/workflows/test.yml/badge.svg" alt="Tests">
   <img src="https://img.shields.io/badge/works%20with-5%20agents-3b2314?style=flat-square" alt="Works with 5 agents">
   <img src="https://img.shields.io/badge/deps-0-3b2314?style=flat-square" alt="Zero dependencies">
   <img src="https://img.shields.io/badge/node-%E2%89%A518-3b2314?style=flat-square" alt="Node 18+">
@@ -118,6 +119,23 @@ Copy `.cursor/rules/espresso.mdc` into your project (Cursor), or `.agents/rules/
 The extension reads `AGENTS.md` at the repo root.
 
 > **Slash commands (`/espresso ...`) are Claude Code only.** On every other tool you switch by saying the level name — "lite", "full", "ultra" — or "stop espresso" in conversation.
+
+### Uninstall
+
+```
+/plugin remove espresso
+```
+
+On rule-file tools, delete the copied rule file.
+
+espresso keeps two bits of state outside the plugin folder — remove them for a clean slate:
+
+```bash
+rm -f ~/.claude/.espresso-active    # active level for the current session
+rm -rf ~/.config/espresso           # default saved by /espresso default
+```
+
+If you added the statusline badge, also remove the `statusLine` entry from `~/.claude/settings.json`.
 
 ## Commands
 

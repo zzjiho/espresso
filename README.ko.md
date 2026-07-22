@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <img src="https://github.com/zzjiho/espresso/actions/workflows/test.yml/badge.svg" alt="Tests">
   <img src="https://img.shields.io/badge/works%20with-5%20agents-3b2314?style=flat-square" alt="Works with 5 agents">
   <img src="https://img.shields.io/badge/deps-0-3b2314?style=flat-square" alt="Zero dependencies">
   <img src="https://img.shields.io/badge/node-%E2%89%A518-3b2314?style=flat-square" alt="Node 18+">
@@ -101,6 +102,23 @@ export ESPRESSO_DEFAULT_MODE=ultra    # lite | full | ultra | off
 확장이 repo 루트의 `AGENTS.md`를 읽는다.
 
 > **슬래시 명령(`/espresso ...`)은 Claude Code 전용이다.** 다른 도구에서는 레벨 이름 — "lite", "full", "ultra" — 이나 "stop espresso"를 대화 중에 말해서 바꾼다.
+
+### 삭제
+
+```
+/plugin remove espresso
+```
+
+룰 파일 도구에서는 복사한 룰 파일을 지운다.
+
+espresso는 플러그인 폴더 밖에 상태 두 개를 남긴다 — 깨끗이 지우려면 같이 삭제한다:
+
+```bash
+rm -f ~/.claude/.espresso-active    # 현재 세션의 활성 레벨
+rm -rf ~/.config/espresso           # /espresso default가 저장한 기본값
+```
+
+상태줄 배지를 등록했다면 `~/.claude/settings.json`의 `statusLine` 항목도 지운다.
 
 ## 명령어
 
