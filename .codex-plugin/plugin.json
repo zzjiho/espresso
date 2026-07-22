@@ -1,0 +1,20 @@
+{
+  "name": "espresso",
+  "version": "0.1.0",
+  "description": "Cut the fluff. Conclusion first, no preamble, no padding. Answers with the water taken out.",
+  "license": "MIT",
+  "keywords": ["concise", "accessibility", "productivity", "writing"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Espresso",
+    "shortDescription": "Cut the fluff",
+    "longDescription": "Conclusion first, no preamble, no padding. Short sentences, few bullets, plain words. Built for readers who find long text costly.",
+    "category": "Productivity",
+    "capabilities": ["Instructions"],
+    "defaultPrompt": [
+      "Use espresso mode for this session.",
+      "Trim this message down.",
+      "Answer in one sentence."
+    ]
+  }
+}
