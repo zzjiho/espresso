@@ -1,0 +1,13 @@
+{
+  "name": "espresso-skill",
+  "version": "0.1.0",
+  "description": "Cut the fluff. Answers with the water taken out.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["skill", "claude-code", "concise", "accessibility", "productivity"]
+}
