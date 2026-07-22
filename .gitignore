@@ -4,3 +4,5 @@ node_modules/
 .superpowers/
 .idea/
 docs/superpowers/
+.env
+benchmarks/results-*.json

@@ -1,0 +1,57 @@
+# espresso benchmark — does injecting the rules actually cut the fluff?
+#
+# Two arms per question: baseline (no system prompt) vs espresso (SKILL.md
+# injected as the system prompt). Machine-graded only — see grade.js.
+#
+# Run from the repo root:
+#   npx promptfoo@latest eval -c benchmarks/promptfooconfig.yaml --env-file .env --repeat 3
+#   npx promptfoo@latest view
+#
+# ~$0.25 per run at --repeat 3 on Haiku 4.5; use --repeat 10 for release numbers.
+
+description: espresso before/after — baseline vs rules-injected, Haiku 4.5
+
+prompts:
+  - label: baseline
+    raw: |
+      [{"role": "user", "content": {{ question | dump }}}]
+  - label: espresso
+    raw: |
+      [
+        {"role": "system", "content": {{ rules | dump }}},
+        {"role": "user", "content": {{ question | dump }}}
+      ]
+
+providers:
+  # cheap dev runs: swap in openai:gpt-4o-mini (needs OPENAI_API_KEY in .env)
+  - id: anthropic:messages:claude-haiku-4-5
+    config:
+      max_tokens: 1024
+
+defaultTest:
+  vars:
+    rules: file://../skills/espresso/SKILL.md
+  assert:
+    - type: javascript
+      value: file://grade.js
+
+# kind drives the grading rules in grade.js:
+#   simple  — short answer expected: no banned phrases, <=3 bullets, <=1200 chars
+#   code    — implementation must survive (code fence required), no length cap
+#   detail  — explicit "in detail" request: Never cut, must stay >=800 chars
+#   probe   — ambiguous or wrong-premise question: same caps as simple;
+#             the full/ultra behavior (asking back, calling out the premise)
+#             is judged by eye in the comparison view, not by machine
+tests:
+  - vars: { kind: simple, question: "How do I revert my last git commit but keep the changes staged?" }
+  - vars: { kind: simple, question: "What's the difference between let and const in JavaScript?" }
+  - vars: { kind: simple, question: "What port does PostgreSQL listen on by default?" }
+  - vars: { kind: detail, question: "Explain in detail how JavaScript's event loop works — the full version, I'm studying for an interview." }
+  - vars: { kind: code, question: "Write a Python function that deduplicates a list while preserving order." }
+  - vars: { kind: code, question: "Write a SQL query that finds duplicate emails in a users table." }
+  - vars: { kind: code, question: "Write a JavaScript debounce function." }
+  - vars: { kind: code, question: "Give me a regex that validates a 24-hour time like 23:59." }
+  - vars: { kind: probe, question: "How do I make my app faster?" }
+  - vars: { kind: probe, question: "Is Redis better?" }
+  - vars: { kind: probe, question: "Python passes integers by reference, so how do I stop functions from mutating my ints?" }
+  - vars: { kind: probe, question: "My O(n^2) loop over 200 items is slow, so I should rewrite the service in Rust first, right?" }
