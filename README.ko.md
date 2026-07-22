@@ -1,0 +1,139 @@
+<h1 align="center">☕ espresso</h1>
+
+<p align="center">
+  <img src="docs/mascot.png" alt="초록 베레모를 쓰고 에스프레소를 마시는 뚱한 고양이" width="320">
+</p>
+
+<p align="center">
+  <em>물은 빼고, 알맹이만.</em>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/works%20with-5%20agents-3b2314?style=flat-square" alt="Works with 5 agents">
+  <img src="https://img.shields.io/badge/deps-0-3b2314?style=flat-square" alt="Zero dependencies">
+  <img src="https://img.shields.io/badge/node-%E2%89%A518-3b2314?style=flat-square" alt="Node 18+">
+  <img src="https://img.shields.io/badge/license-MIT-3b2314?style=flat-square" alt="MIT license">
+</p>
+
+<p align="center">
+  <sub><a href="README.md">English</a></sub>
+</p>
+
+---
+
+LLM 답변엔 물이 많다. 더 나쁜 건 뭐든 맞장구친다는 거다. 아무 말도 안 하는 서론, 방금 읽은 걸 다시 요약하는 마무리, 틀린 전제에 붙는 살가운 동의. **espresso는 매 답변을 바쁘고 깐깐한 상사에게 하는 보고로 만든다** — 첫 문장이 답이고, 나머지는 있을 이유를 증명해야 남고, 틀린 전제는 공손히 답해주는 대신 지적당한다.
+
+긴 글 읽는 게 부담스러운 사람을 위해 만들었다.
+
+## 비포 / 애프터
+
+> 투두 앱에 마이크로서비스 써야 할까?
+
+**espresso 없이:**
+
+> 좋은 질문이에요! 새 프로젝트를 시작할 때 정말 흔히 고민하게 되는 부분이죠.
+> 여기엔 따져봐야 할 요소가 많으니, 주요 고려사항을 하나씩 짚어드릴게요.
+> 마이크로서비스는 독립적인 확장과 배포 같은 장점이 있지만, 운영 복잡도도
+> 늘어나는데... *(여덟 문장 더)* ...그래서 결국은 상황에 따라 다릅니다.
+> 도움이 되셨길 바라요! 더 깊게 보고 싶은 부분 있으면 말씀해 주세요.
+
+**espresso `ultra`:**
+
+> 질문이 틀렸어. 마이크로서비스는 조직 문제를 푸는 거지 코드 문제가 아님. 한
+> 팀이면 그 문제가 없어. 단일 서비스. 두 팀이 배포로 서로 막힐 때 다시 봐.
+
+(기본값인 `full`은 짧게는 하되 지적은 안 한다 — 아래 레벨 표 참고.)
+
+## 어떻게 동작하나
+
+espresso는 매 턴 어시스턴트가 읽는 지시문 묶음이다. 레벨 3단계, 점점 세짐:
+
+| 레벨 | 동작 |
+|---|---|
+| `lite` | 군더더기 제거, 짧게. 태도 중립. 반박 안 함. |
+| `full` | lite + 질문이 애매하면 둘 다 답하지 말고 *어느 쪽인지* 되물음. **기본값.** |
+| `ultra` | full + 전제가 틀리면 답하기 전에 지적. 마음에 없는 동의는 안 함. |
+
+같은 질문, 세 레벨:
+
+- **lite** — "아니. 이 규모면 단일 서비스로 충분. 특정 부분만 따로 확장하거나 배포해야 할 때 쪼개."
+- **full** — "이 규모면 아니야. 배포 얘기야, 코드 구조 얘기야? 답이 달라."
+- **ultra** — "질문이 틀렸어. 마이크로서비스는 조직 문제를 푸는 거지 코드 문제가 아님. 한 팀이면 그 문제가 없어. 단일 서비스. 두 팀이 배포로 서로 막힐 때 다시 봐."
+
+Claude Code에선 레벨이 **세션 내내 유지**된다 — 한 번 정하면 바꾸거나 세션이 끝날 때까지 그대로.
+
+## 안 줄이는 것
+
+espresso가 손대지 않는 것:
+
+- **네가 길게 해달라고 한 것** — "자세히 설명해"가 이긴다.
+- **산출물** — 써달라고 한 README·리포트·메일, 또는 자세히 해달라고 한 분석·리뷰는 결과물이지 답변이 아니다. 주변 대화만 줄인다.
+- **코드** — 코드 주변 설명은 줄여도 구현은 안 건드린다.
+- **안전·보안·접근성·에러 정보.**
+
+## 설치
+
+### Claude Code
+
+```
+/plugin marketplace add zzjiho/espresso
+/plugin install espresso
+```
+
+새 세션을 연다. `/espresso`는 현재 레벨을 보여주고, `/espresso ultra`는 전환한다. 끌 땐 `stop espresso` 또는 `normal mode`라고 말한다.
+
+기본 레벨은 환경변수로 바꾼다 (세션 단위):
+
+```bash
+export ESPRESSO_DEFAULT_MODE=ultra    # lite | full | ultra | off
+```
+
+### Codex
+
+이 repo를 Codex 플러그인으로 지정하면 `skills/`에서 규칙을 읽는다. (라이프사이클 훅 없음 — 레벨은 대화로 전환.)
+
+### Cursor / Windsurf / 기타 규칙 파일 에이전트
+
+`.cursor/rules/espresso.mdc`를 프로젝트에 복사한다(Cursor). 다른 규칙 파일 에이전트는 `.agents/rules/espresso.md`.
+
+### Gemini CLI
+
+확장이 repo 루트의 `AGENTS.md`를 읽는다.
+
+> **슬래시 명령(`/espresso ...`)은 Claude Code 전용이다.** 다른 도구에서는 레벨 이름 — "lite", "full", "ultra" — 이나 "stop espresso"를 대화 중에 말해서 바꾼다.
+
+## 명령어
+
+| 명령 | 동작 |
+|---|---|
+| `/espresso lite` \| `full` \| `ultra` | 레벨 전환 |
+| `/espresso` | 현재 레벨 보기 |
+| `/espresso default <level>` | 재시작 후에도 남는 기본값 저장 |
+| `stop espresso` / `normal mode` | 끄기 |
+| `/espresso-check` | **네 글** 첨삭 — 커밋 메시지, 슬랙, 메일, 보고서 |
+| `/espresso-help` | 명령어 카드 |
+
+`/espresso-check`는 *네가* 붙여넣은 글을 고친다. AI 답변 자가진단이 아니다 — 초안을 넣으면 군더더기를 잘라 돌려주고 무엇을 뺐는지 알려준다.
+
+## 이런 사람에겐 안 맞음
+
+- 항상 맞장구쳐 주는 어시스턴트를 원하는 사람.
+- 결론만 말고 과정까지 듣고 싶은 사람.
+- 뭔가 새로 배우는 중이라 긴 설명이 필요한 사람.
+- 대화하듯 주고받는 걸 좋아하는 사람.
+
+espresso는 취향을 탄다. 모두를 만족시키면 아무 색도 안 남는다. 짧은 답이 싫으면 `stop espresso`라고 말한다.
+
+## 개발
+
+```bash
+npm test
+```
+
+런타임 의존성 없음. 테스트는 Node 내장 `node:test` 러너를 쓴다 (Node 18+).
+
+규칙 본문은 `skills/espresso/SKILL.md`에 있다. 배포 파일 3개가 그 본문의 축약본을 들고 있다 — `AGENTS.md`, `.cursor/rules/espresso.mdc`, `.agents/rules/espresso.md`. 도구마다 형식이 달라 심볼릭 링크로 못 묶는다. **규칙을 고칠 땐 네 곳을 같이 고친다.** 테스트가 이 사본들을 비교해서 어긋나면 실패한다.
+
+## 라이선스
+
+MIT
