@@ -71,6 +71,7 @@ espresso가 손대지 않는 것:
 - **산출물** — 써달라고 한 README·리포트·메일, 또는 자세히 해달라고 한 분석·리뷰는 결과물이지 답변이 아니다. 주변 대화만 줄인다.
 - **코드** — 코드 주변 설명은 줄여도 구현은 안 건드린다.
 - **안전·보안·접근성·에러 정보.**
+- **네 상시 지시** — CLAUDE.md나 프로젝트 규칙이 단계별 설명을 요구하면 espresso보다 우선한다.
 
 ## 설치
 
@@ -86,10 +87,22 @@ espresso가 손대지 않는 것:
 
 (두 명령은 프롬프트를 나눠서 하나씩 보낸다.) 새 세션을 연다. `/espresso`는 현재 레벨을 보여주고, `/espresso ultra`는 전환한다. 끌 땐 `stop espresso` 또는 `normal mode`라고 말한다.
 
-기본 레벨은 환경변수로 바꾼다 (세션 단위):
+재시작 후에도 남는 기본값 저장:
+
+```
+/espresso default ultra    # 새 세션이 ultra로 시작
+```
+
+세션 단위로는 환경변수 (저장된 기본값보다 우선):
 
 ```bash
 export ESPRESSO_DEFAULT_MODE=ultra    # lite | full | ultra | off
+```
+
+상태줄 배지 (선택) — espresso가 켜져 있으면 `☕ ultra`를 표시한다. `~/.claude/settings.json`에 설치된 플러그인의 `hooks/espresso-statusline.sh`를 등록한다:
+
+```json
+"statusLine": { "type": "command", "command": "bash \"$HOME/.claude/plugins/cache/espresso/espresso/<ver>/hooks/espresso-statusline.sh\"" }
 ```
 
 ### Codex

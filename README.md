@@ -74,6 +74,7 @@ espresso does not touch:
 - **Deliverables** — a README, report, or email you asked for, or an analysis or review you asked to be thorough, is the product, not the answer. Only the surrounding chat is compressed.
 - **Code** — it cuts commentary around code, never the implementation.
 - **Safety, security, accessibility, and error information.**
+- **Your standing instructions** — if CLAUDE.md or project rules ask for step-by-step detail, they outrank espresso.
 
 ## Install
 
@@ -106,7 +107,7 @@ Optional statusline badge — shows `☕ ultra` while espresso is on. Add to
 `hooks/espresso-statusline.sh`:
 
 ```json
-"statusLine": { "type": "command", "command": "bash \"<plugin-dir>/hooks/espresso-statusline.sh\"" }
+"statusLine": { "type": "command", "command": "bash \"$HOME/.claude/plugins/cache/espresso/espresso/<ver>/hooks/espresso-statusline.sh\"" }
 ```
 
 ### Codex
