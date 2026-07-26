@@ -10,19 +10,8 @@ recorded it. Your job is only to confirm it in one line, then stop.
 
 - An argument was given (`lite`, `full`, `ultra`, `off`) — confirm the new
   level in one short sentence. Nothing else.
-- No argument — print the menu below verbatim, marking the current level with
-  `>`. The active level appears in the hook context above this message.
-
-```
-espresso — cut the fluff
-
-  /espresso lite    strip the fluff, answer short
-  /espresso full    lite + ask which one when ambiguous  (default)
-  /espresso ultra   full + call out a wrong premise first
-  /espresso off     stop
-  /espresso default <level>   persist across sessions
-
-  also off: "stop espresso" / "normal mode"
-```
+- No argument — the hook context above already contains the finished card,
+  with the current level marked `>`. Copy it into a code fence character for
+  character. Do not re-order the lines and do not move the `>` yourself.
 
 Do not explain the levels beyond the card. Do not offer follow-ups.

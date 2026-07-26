@@ -117,10 +117,11 @@ test('commands/ registers the three slash commands', () => {
   }
 });
 
-test('espresso command lists all four levels in the argument hint and card', () => {
+test('espresso command lists all four levels and defers the card to the hook', () => {
   const body = fs.readFileSync(path.join(ROOT, 'commands', 'espresso.md'), 'utf8');
   assert.ok(/^argument-hint:.*lite.*full.*ultra.*off/m.test(body), 'argument hint missing levels');
-  for (const level of ['lite', 'full', 'ultra', 'off']) {
-    assert.ok(body.includes(`/espresso ${level}`), `card missing ${level}`);
-  }
+  // The card lives in the hook, which renders the `>` deterministically. A
+  // second copy here invites the model to re-mark it — and mis-mark it.
+  assert.ok(!/^\s*>?\s*\/espresso lite\s/m.test(body), 'command re-hardcodes the menu card');
+  assert.ok(/hook context/.test(body), 'command does not point at the hook-rendered card');
 });

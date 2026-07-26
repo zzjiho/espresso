@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const { MODES, getDefaultMode, isDeactivationCommand, normalizeMode, writeDefaultMode } = require('./espresso-config');
+const { getDefaultMode, isDeactivationCommand, normalizeMode, writeDefaultMode } = require('./espresso-config');
 const { readMode, setMode, writeHookOutput } = require('./espresso-runtime');
 
 // Condensed from the Levels table in SKILL.md — SKILL.md wins if they diverge.
@@ -9,6 +9,10 @@ const LEVEL_HINTS = {
   full: 'lite + ask which one when ambiguous (default)',
   ultra: 'full + call out a wrong premise first',
 };
+
+// Menu order — least to most aggressive, `off` last. MODES is the parsing
+// order and starts with `off`, which reads wrong in a card.
+const CARD_ORDER = ['lite', 'full', 'ultra', 'off'];
 
 let input = '';
 let done = false;
@@ -40,12 +44,22 @@ function finish() {
       if (arg === '') {
         const current = readMode() || getDefaultMode();
         const header = current === 'off' ? 'ESPRESSO OFF' : `ESPRESSO ACTIVE — level: ${current}`;
-        const menu = MODES.map((m) => {
+        // The card is rendered here, marker and all, so the model only has to
+        // copy it. Asking the model to place the `>` itself gets it wrong.
+        const menu = CARD_ORDER.map((m) => {
           const mark = m === current ? '>' : ' ';
-          return `${mark} /espresso ${m.padEnd(5)} ${LEVEL_HINTS[m]}`;
+          return `${mark} /espresso ${m.padEnd(8)}${LEVEL_HINTS[m]}`;
         }).join('\n');
-        const footer = '  /espresso default <level>  persist across sessions';
-        writeHookOutput('UserPromptSubmit', current, `${header}\n\n${menu}\n${footer}`);
+        const card = [
+          'espresso — cut the fluff',
+          '',
+          menu,
+          '  /espresso default <level>   persist across sessions',
+          '',
+          '  also off: "stop espresso" / "normal mode"',
+        ].join('\n');
+        writeHookOutput('UserPromptSubmit', current,
+          `${header}\n\nPrint the card below verbatim in a code fence — do not re-place the \`>\`:\n\n${card}`);
         return;
       }
 
@@ -71,10 +85,15 @@ function finish() {
 
     // One-line reinjection on every ordinary prompt — the SessionStart rules
     // dilute as the context grows and the model drifts back to padding.
+    //
+    // The Never-cut carve-out has to ride along. Without it this line repeats
+    // every turn while SKILL.md is stated once, so it wins on contest: the
+    // benchmark caught it truncating an explicit "explain in detail" request
+    // to 718 chars. Keep the exception in the same sentence as the cap.
     const current = normalizeMode(readMode()) || getDefaultMode();
     if (current !== 'off') {
       writeHookOutput('UserPromptSubmit', current,
-        `ESPRESSO ACTIVE — level: ${current} (${LEVEL_HINTS[current]}). Conclusion first, three bullets max, no padding.`);
+        `ESPRESSO ACTIVE — level: ${current} (${LEVEL_HINTS[current]}). Conclusion first, three bullets max, no padding — but if the user asked for detail, a walkthrough, or a written deliverable, give it in full.`);
     }
   } catch (e) {
     // Silent fail — a hook must never block the session.
