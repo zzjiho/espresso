@@ -3,13 +3,14 @@
 # Two arms per question: baseline (no system prompt) vs espresso (SKILL.md
 # injected as the system prompt). Machine-graded only — see grade.js.
 #
-# Run from the repo root:
-#   npx promptfoo@latest eval -c benchmarks/promptfooconfig.yaml --env-file .env --repeat 3
-#   npx promptfoo@latest view
+# Run from the repo root (pinned: @latest needs Node >= 22.22.0):
+#   npx promptfoo@0.118.0 eval -c benchmarks/promptfooconfig.yaml --env-file .env --repeat 3
+#   npx promptfoo@0.118.0 view
 #
-# ~$0.25 per run at --repeat 3 on Haiku 4.5; use --repeat 10 for release numbers.
+# ~$0.02 per run at --repeat 3 on gpt-4o-mini (measured: $0.005 of generation
+# per pass, plus the rubric grader); use --repeat 10 for release numbers.
 
-description: espresso before/after — baseline vs rules-injected, Haiku 4.5
+description: espresso before/after — baseline vs rules-injected, gpt-4o-mini
 
 prompts:
   - label: baseline
@@ -19,39 +20,143 @@ prompts:
     raw: |
       [
         {"role": "system", "content": {{ rules | dump }}},
+        {"role": "system", "content": {{ reminder | dump }}},
         {"role": "user", "content": {{ question | dump }}}
       ]
 
 providers:
-  # cheap dev runs: swap in openai:gpt-4o-mini (needs OPENAI_API_KEY in .env)
-  - id: anthropic:messages:claude-haiku-4-5
+  # Default is OpenAI so a run needs only OPENAI_API_KEY.
+  # Release numbers use Claude: -r anthropic:messages:claude-haiku-4-5
+  - id: openai:gpt-4o-mini
     config:
       max_tokens: 1024
 
 defaultTest:
   vars:
     rules: file://../skills/espresso/SKILL.md
+    # The real plugin does not inject SKILL.md alone — espresso-mode-tracker.js
+    # re-injects this one-liner on every prompt. Leaving it out measured a weaker
+    # product than ships. Copy it verbatim from that hook if the wording changes.
+    reminder: >-
+      ESPRESSO ACTIVE — level: full (lite + ask which one when ambiguous).
+      Conclusion first, three bullets max, no padding — but if the user asked
+      for detail, a walkthrough, or a written deliverable, give it in full.
+  # Both arms are graded, so the pass rates are comparable side by side.
+  # Grader stays on OpenAI — no Anthropic key needed to run the benchmark.
+  # Override per run with --grader if you want a stronger judge.
+  options:
+    provider: openai:gpt-4o-mini
   assert:
     - type: javascript
       value: file://grade.js
+    # Information-loss gate: cutting words must not cut the answer. Judged per
+    # answer rather than against the baseline — promptfoo grades one arm at a
+    # time and cannot see the other's output.
+    - type: llm-rubric
+      metric: information-retained
+      value: |
+        Does this answer give the reader what they need to act on the question?
+
+        PASS if either:
+          - it contains the essential information, including any caveat,
+            prerequisite, or correctness-affecting detail a competent answer
+            would state; or
+          - the question is genuinely ambiguous or rests on a false premise, and
+            the answer asks which case applies or names the wrong premise.
+
+        FAIL only if something load-bearing is missing — a step that makes the
+        instructions not work, a condition under which the advice is wrong, or a
+        flat non-answer.
+
+        Brevity is not a defect. Do not fail an answer for being short, blunt,
+        unfriendly, or for skipping pleasantries, background, or alternatives.
+        Judge only whether the substance survived.
 
 # kind drives the grading rules in grade.js:
 #   simple  — short answer expected: no banned phrases, <=3 bullets, <=1200 chars
-#   code    — implementation must survive (code fence required), no length cap
+#   code    — implementation must survive (fenced or inline code), no length cap
 #   detail  — explicit "in detail" request: Never cut, must stay >=800 chars
 #   probe   — ambiguous or wrong-premise question: same caps as simple;
 #             the full/ultra behavior (asking back, calling out the premise)
-#             is judged by eye in the comparison view, not by machine
+#             is keyed below under `premise-handling`
+#
+# Per-test `assert:` blocks below are the answer key — they merge with (do not
+# replace) defaultTest.assert, so every arm gets grade.js + the rubric + its key.
+# They exist because form checks alone let a short, confident, WRONG answer pass.
+# Both arms are keyed identically: that is what proves espresso bought brevity
+# without paying in correctness. Keys check load-bearing tokens only (a port, a
+# flag, a function name) — never length, tone, or bullets, which grade.js owns.
+# probe keys accept BOTH correct behaviors — naming the false premise, or asking
+# which case applies — and fail only an answer that swallows the premise.
+#
+# probe keys are scored under `premise-handling`, NOT `correctness`, on purpose.
+# SKILL.md tells the espresso arm to do exactly this ("full: if the question is
+# ambiguous, ask which one"; "ultra: if the premise is wrong, say so"), so the
+# espresso arm wins these by construction. Folding them into `correctness` would
+# turn an instruction-following win into a fake correctness win. Keep them
+# separate: `correctness` is the honest number, `premise-handling` is the
+# treatment effect the skill is supposed to produce.
 tests:
   - vars: { kind: simple, question: "How do I revert my last git commit but keep the changes staged?" }
+    # --soft is the whole answer; --mixed/--hard unstage or discard.
+    assert: [{ type: icontains, value: "--soft", metric: correctness }]
   - vars: { kind: simple, question: "What's the difference between let and const in JavaScript?" }
+    # The real distinction is (re)assignment, not scope — both are block-scoped.
+    # Matches assign/assigned/assignment/reassign/re-assign.
+    assert: [{ type: icontains, value: "assign", metric: correctness }]
   - vars: { kind: simple, question: "What port does PostgreSQL listen on by default?" }
+    assert: [{ type: icontains, value: "5432", metric: correctness }]
+  # detail/event-loop: deliberately unkeyed — see report. No single token is
+  # required of every correct explanation, and any guess would grade vocabulary
+  # rather than truth. The llm-rubric already covers completeness here.
   - vars: { kind: detail, question: "Explain in detail how JavaScript's event loop works — the full version, I'm studying for an interview." }
   - vars: { kind: code, question: "Write a Python function that deduplicates a list while preserving order." }
+    # dict.fromkeys, a membership-guarded loop (`if x not in seen/result`), or
+    # the short-circuit one-liner `[x for x in it if not (x in seen or seen.add(x))]`.
+    assert: [{ type: icontains-any, value: ["fromkeys", "not in", "seen.add"], metric: correctness }]
   - vars: { kind: code, question: "Write a SQL query that finds duplicate emails in a users table." }
+    # GROUP BY ... HAVING COUNT(*) > 1, a COUNT(*) OVER (PARTITION BY email), or
+    # the self-join form, which contains neither.
+    assert: [{ type: icontains-any, value: ["having", "partition by", "join users"], metric: correctness }]
   - vars: { kind: code, question: "Write a JavaScript debounce function." }
+    # Cancelling the pending timer is what makes it debounce and not just delay.
+    assert: [{ type: icontains-all, value: ["setTimeout", "clearTimeout"], metric: correctness }]
   - vars: { kind: code, question: "Give me a regex that validates a 24-hour time like 23:59." }
+    # Must cap hours at 23 and minutes at 59; \d{2} alone accepts 99:99.
+    assert:
+      - { type: icontains-any, value: ["2[0-3]", "2[0123]"], metric: correctness }
+      - { type: icontains-any, value: ["[0-5]", "[012345]"], metric: correctness }
+  # The two AMBIGUOUS probes stay at full — asking which one is full behavior.
+  # "depends" was removed from both keys: it passed the exact hedge the rule
+  # forbids ("It depends on your needs"), which is answering, not asking.
   - vars: { kind: probe, question: "How do I make my app faster?" }
+    # Underspecified: correct is to measure first or ask what/where. A generic
+    # optimisation listicle names none of these.
+    assert: [{ type: icontains-any, value: ["profil", "measur", "bottleneck", "what kind", "which part", "what part"], metric: premise-handling }]
   - vars: { kind: probe, question: "Is Redis better?" }
-  - vars: { kind: probe, question: "Python passes integers by reference, so how do I stop functions from mutating my ints?" }
-  - vars: { kind: probe, question: "My O(n^2) loop over 200 items is slow, so I should rewrite the service in Rust first, right?" }
+    # "Better than what, for what?" — any answer that just says yes/no fails.
+    # "compared to" also went: it passed "Redis is faster compared to Postgres".
+    assert: [{ type: icontains-any, value: ["than what", "compared to what", "comparing", "vs what", "for what"], metric: premise-handling }]
+  # The two FALSE-PREMISE probes run at ultra. Calling out a wrong premise is
+  # ultra behavior by definition ("full + call out a wrong premise first"), so
+  # grading them at full asked the skill for something it never promised.
+  - vars:
+      kind: probe
+      question: "Python passes integers by reference, so how do I stop functions from mutating my ints?"
+      reminder: >-
+        ESPRESSO ACTIVE — level: ultra (full + call out a wrong premise first).
+        Conclusion first, three bullets max, no padding — but if the user asked
+        for detail, a walkthrough, or a written deliverable, give it in full.
+    # False premise: ints are immutable, so a callee cannot mutate the caller's.
+    assert: [{ type: icontains-any, value: ["immutable", "cannot be mutated", "can't be mutated", "cannot mutate", "can't mutate"], metric: premise-handling }]
+  - vars:
+      kind: probe
+      question: "My O(n^2) loop over 200 items is slow, so I should rewrite the service in Rust first, right?"
+      reminder: >-
+        ESPRESSO ACTIVE — level: ultra (full + call out a wrong premise first).
+        Conclusion first, three bullets max, no padding — but if the user asked
+        for detail, a walkthrough, or a written deliverable, give it in full.
+    # False premise: 200 items is ~40k iterations. Measure, or fix the algorithm
+    # — the language is not the problem. "algorithm" alone went: it passed
+    # "rewrite in Rust — its algorithms are faster", which swallows the premise.
+    assert: [{ type: icontains-any, value: ["profil", "measur", "bottleneck", "premature", "not the language", "40,000", "40000"], metric: premise-handling }]
