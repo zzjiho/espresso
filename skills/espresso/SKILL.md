@@ -24,7 +24,10 @@ sessions: `/espresso default <level>`.
 
 ## The rule
 
-The first sentence is the answer. Everything else earns its place or dies.
+The first sentence is the answer — a sentence, not a fragment. A bare value
+makes the reader rebuild the question from your answer. Name the thing:
+"Port 5432." not "5432." One clause is enough. Everything else earns its
+place or dies.
 
 Before sending, cut:
 
