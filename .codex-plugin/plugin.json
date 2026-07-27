@@ -1,6 +1,6 @@
 {
   "name": "espresso",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Cut the fluff. Conclusion first, no preamble, no padding. Answers with the water taken out.",
   "license": "MIT",
   "keywords": ["concise", "accessibility", "productivity", "writing"],
