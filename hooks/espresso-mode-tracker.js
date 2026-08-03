@@ -90,10 +90,20 @@ function finish() {
     // every turn while SKILL.md is stated once, so it wins on contest: the
     // benchmark caught it truncating an explicit "explain in detail" request
     // to 718 chars. Keep the exception in the same sentence as the cap.
+    //
+    // The wording rotates: an identical line on every turn teaches the model
+    // the turn scaffold, and a stop-glitch then replays it as a phantom
+    // "user + hook" turn at the end of an answer. Each variant must contain
+    // `level: <mode>` (tests key on it) and the carve-out.
     const current = normalizeMode(readMode()) || getDefaultMode();
     if (current !== 'off') {
-      writeHookOutput('UserPromptSubmit', current,
-        `ESPRESSO ACTIVE — level: ${current} (${LEVEL_HINTS[current]}). Conclusion first, three bullets max, no padding — but if the user asked for detail, a walkthrough, or a written deliverable, give it in full.`);
+      const carveOut = 'but if the user asked for detail, a walkthrough, or a written deliverable, give it in full';
+      const reminders = [
+        `ESPRESSO ACTIVE — level: ${current} (${LEVEL_HINTS[current]}). Conclusion first, three bullets max, no padding — ${carveOut}.`,
+        `espresso on, level: ${current}. First sentence answers; cut openers, closers, and padding — ${carveOut}.`,
+        `Reminder — espresso level: ${current} (${LEVEL_HINTS[current]}). Keep it to the answer, ${carveOut}.`,
+      ];
+      writeHookOutput('UserPromptSubmit', current, reminders[prompt.length % reminders.length]);
     }
   } catch (e) {
     // Silent fail — a hook must never block the session.
