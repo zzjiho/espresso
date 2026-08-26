@@ -18,6 +18,7 @@ LEVELS
   /espresso lite     strip fluff, answer short, never push back
   /espresso full     + ask which one when the question is ambiguous  (default)
   /espresso ultra    + say so when the premise is wrong, before answering
+  /espresso ristretto  ultra + two sentences max, no lists
   /espresso          show current level
   /espresso default <level>   persist across sessions
 
@@ -30,7 +31,7 @@ SKILLS
 
 DEFAULT
   /espresso default <level>                   survives restarts
-  ESPRESSO_DEFAULT_MODE=lite|full|ultra|off   (env var, overrides config)
+  ESPRESSO_DEFAULT_MODE=lite|full|ultra|ristretto|off   (env var, overrides config)
 
 NEVER CUT
   what you explicitly asked for  |  deliverables you asked me to write  |  code

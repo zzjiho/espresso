@@ -56,11 +56,11 @@ test('cursor rule has frontmatter and alwaysApply', () => {
   assert.ok(body.includes('alwaysApply: true'), 'missing alwaysApply');
 });
 
-test('deployment copies carry all three levels and the off switch', () => {
+test('deployment copies carry all four levels and the off switch', () => {
   const files = ['AGENTS.md', '.cursor/rules/espresso.mdc', '.agents/rules/espresso.md'];
   for (const f of files) {
     const body = fs.readFileSync(path.join(ROOT, f), 'utf8');
-    for (const level of ['lite', 'full', 'ultra']) {
+    for (const level of ['lite', 'full', 'ultra', 'ristretto']) {
       assert.ok(body.includes(level), `${f} missing ${level}`);
     }
     assert.ok(body.includes('stop espresso'), `${f} missing off switch phrase (stop espresso)`);

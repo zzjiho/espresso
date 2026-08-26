@@ -47,19 +47,21 @@ LLM 답변엔 물이 많다. 더 나쁜 건 뭐든 맞장구친다는 거다. �
 
 ## 어떻게 동작하나
 
-espresso는 매 턴 어시스턴트가 읽는 지시문 묶음이다. 레벨 3단계, 점점 세짐:
+espresso는 매 턴 어시스턴트가 읽는 지시문 묶음이다. 레벨 4단계, 점점 세짐:
 
 | 레벨 | 동작 |
 |---|---|
 | `lite` | 군더더기 제거, 짧게. 태도 중립. 반박 안 함. |
 | `full` | lite + 질문이 애매하면 둘 다 답하지 말고 *어느 쪽인지* 되물음. **기본값.** |
 | `ultra` | full + 전제가 틀리면 답하기 전에 지적. 마음에 없는 동의는 안 함. |
+| `ristretto` | ultra의 증류판: 무조건 두 문장 이내, 불릿·표 금지. |
 
-같은 질문, 세 레벨:
+같은 질문, 네 레벨:
 
 - **lite** — "아니. 이 규모면 단일 서비스로 충분. 특정 부분만 따로 확장하거나 배포해야 할 때 쪼개."
 - **full** — "이 규모면 아니야. 배포 얘기야, 코드 구조 얘기야? 답이 달라."
 - **ultra** — "질문이 틀렸어. 마이크로서비스는 조직 문제를 푸는 거지 코드 문제가 아님. 한 팀이면 그 문제가 없어. 단일 서비스. 두 팀이 배포로 서로 막힐 때 다시 봐."
+- **ristretto** — "아니 — 그건 너한테 없는 조직 문제를 푸는 거야. 단일 서비스로 가고, 두 팀이 배포로 막히면 그때 쪼개."
 
 Claude Code에선 레벨이 **세션 내내 유지**된다 — 한 번 정하면 바꾸거나 세션이 끝날 때까지 그대로.
 
@@ -96,7 +98,7 @@ espresso가 손대지 않는 것:
 세션 단위로는 환경변수 (저장된 기본값보다 우선):
 
 ```bash
-export ESPRESSO_DEFAULT_MODE=ultra    # lite | full | ultra | off
+export ESPRESSO_DEFAULT_MODE=ultra    # lite | full | ultra | ristretto | off
 ```
 
 상태줄 배지 (선택) — espresso가 켜져 있으면 `☕ ultra`를 표시한다. `~/.claude/settings.json`에 설치된 플러그인의 `hooks/espresso-statusline.sh`를 등록한다:
@@ -150,7 +152,7 @@ rm -rf ~/.config/espresso           # /espresso default가 저장한 기본값
 
 | 명령 | 동작 |
 |---|---|
-| `/espresso lite` \| `full` \| `ultra` | 레벨 전환 |
+| `/espresso lite` \| `full` \| `ultra` \| `ristretto` | 레벨 전환 |
 | `/espresso` | 현재 레벨 보기 |
 | `/espresso default <level>` | 재시작 후에도 남는 기본값 저장 |
 | `stop espresso` / `normal mode` | 끄기 |

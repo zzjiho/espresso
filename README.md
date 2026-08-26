@@ -50,19 +50,21 @@ Built for people who find long text expensive to read.
 
 ## How it works
 
-espresso is a set of instructions the assistant reads on every turn. Three levels, escalating:
+espresso is a set of instructions the assistant reads on every turn. Four levels, escalating:
 
 | Level | Behavior |
 |---|---|
 | `lite` | Strip the fluff. Answer short. Neutral tone. Never pushes back. |
 | `full` | lite, plus: asks *which one* when your question is ambiguous instead of answering both. **Default.** |
 | `ultra` | full, plus: says so when your premise is wrong, before answering. No agreement it doesn't mean. |
+| `ristretto` | ultra, distilled: two sentences maximum, no bullets, no tables. |
 
 Same question, three levels:
 
 - **lite** — "No. A single service is enough at this size. Split when a specific piece needs to scale or deploy separately."
 - **full** — "No, not at this size. Are you asking about deployment, or about code organization? They have different answers."
 - **ultra** — "Wrong question. Microservices solve an org problem, not a code problem — one team doesn't have that problem. Single service. Revisit when two teams block each other on deploys."
+- **ristretto** — "No — that solves an org problem you don't have. One service; split when two teams block each other on deploys."
 
 On Claude Code, the level **persists across the session** — set it once, it holds until you change it or the session ends.
 
@@ -99,7 +101,7 @@ Persist a default across restarts:
 Or per session, with an environment variable (overrides the stored default):
 
 ```bash
-export ESPRESSO_DEFAULT_MODE=ultra    # lite | full | ultra | off
+export ESPRESSO_DEFAULT_MODE=ultra    # lite | full | ultra | ristretto | off
 ```
 
 Optional statusline badge — shows `☕ ultra` while espresso is on. Add to
@@ -155,7 +157,7 @@ If you added the statusline badge, also remove the `statusLine` entry from `~/.c
 
 | Command | What it does |
 |---|---|
-| `/espresso lite` \| `full` \| `ultra` | Switch level |
+| `/espresso lite` \| `full` \| `ultra` \| `ristretto` | Switch level |
 | `/espresso` | Show current level |
 | `/espresso default <level>` | Persist a default across restarts |
 | `stop espresso` / `normal mode` | Turn off |

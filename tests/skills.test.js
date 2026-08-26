@@ -27,9 +27,9 @@ test('espresso skill has frontmatter', () => {
   assert.ok(fm.description, 'missing description');
 });
 
-test('espresso skill defines all three levels', () => {
+test('espresso skill defines all four levels', () => {
   const body = readSkill('espresso');
-  for (const level of ['lite', 'full', 'ultra']) {
+  for (const level of ['lite', 'full', 'ultra', 'ristretto']) {
     assert.ok(body.includes(level), `missing level ${level}`);
   }
 });
@@ -50,9 +50,9 @@ test('all three skills have valid frontmatter', () => {
   }
 });
 
-test('espresso-help lists all four levels', () => {
+test('espresso-help lists all five levels', () => {
   const body = readSkill('espresso-help');
-  for (const level of ['lite', 'full', 'ultra', 'off']) {
+  for (const level of ['lite', 'full', 'ultra', 'ristretto', 'off']) {
     assert.ok(body.includes(level), `help missing ${level}`);
   }
 });

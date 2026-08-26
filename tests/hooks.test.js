@@ -16,6 +16,7 @@ test('normalizeMode passes only valid levels', () => {
   assert.strictEqual(config.normalizeMode('lite'), 'lite');
   assert.strictEqual(config.normalizeMode('  ULTRA '), 'ultra');
   assert.strictEqual(config.normalizeMode('off'), 'off');
+  assert.strictEqual(config.normalizeMode('ristretto'), 'ristretto');
   assert.strictEqual(config.normalizeMode('turbo'), null);
   assert.strictEqual(config.normalizeMode(''), null);
   assert.strictEqual(config.normalizeMode(undefined), null);

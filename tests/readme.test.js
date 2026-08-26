@@ -8,7 +8,7 @@ const ROOT = path.join(__dirname, '..');
 test('README covers install and all levels', () => {
   const body = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   assert.ok(body.includes('/plugin'), 'missing install instructions');
-  for (const level of ['lite', 'full', 'ultra', 'off']) {
+  for (const level of ['lite', 'full', 'ultra', 'ristretto', 'off']) {
     assert.ok(body.includes(level), `missing ${level}`);
   }
 });

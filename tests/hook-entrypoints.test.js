@@ -151,7 +151,7 @@ test('mode-tracker: bare /espresso lists every selectable level', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'espresso-hook-'));
   fs.writeFileSync(path.join(dir, '.espresso-active'), 'ultra');
   const { stdout } = runHookInDir(dir, 'espresso-mode-tracker.js', { prompt: '/espresso' });
-  for (const level of ['off', 'lite', 'full', 'ultra']) {
+  for (const level of ['off', 'lite', 'full', 'ultra', 'ristretto']) {
     assert.ok(stdout.includes(`/espresso ${level}`), `missing ${level} option`);
   }
   assert.ok(/^> \/espresso ultra/m.test(stdout), 'current level not marked');

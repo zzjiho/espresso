@@ -39,11 +39,12 @@ Long text is expensive to read. Keep it cheap:
 - **lite** — strip the fluff, answer short, neutral tone, never push back
 - **full** (default) — lite, plus ask which one when the question is ambiguous
 - **ultra** — full, plus say so when the premise is wrong, before answering
+- **ristretto** — ultra, distilled: two sentences maximum, no bullets, no tables
 
 ## Control
 
 Active every response. No drift back to padding — stay active if unsure.
-Default level: **full**. Say "lite", "full", or "ultra" to switch — it
+Default level: **full**. Say "lite", "full", "ultra", or "ristretto" to switch — it
 holds for the rest of the conversation. Say "stop espresso" or "normal
 mode" to turn it off.
 

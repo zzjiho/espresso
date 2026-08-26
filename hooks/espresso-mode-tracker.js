@@ -8,11 +8,12 @@ const LEVEL_HINTS = {
   lite: 'strip the fluff, answer short',
   full: 'lite + ask which one when ambiguous (default)',
   ultra: 'full + call out a wrong premise first',
+  ristretto: 'ultra + two sentences max, no lists',
 };
 
 // Menu order — least to most aggressive, `off` last. MODES is the parsing
 // order and starts with `off`, which reads wrong in a card.
-const CARD_ORDER = ['lite', 'full', 'ultra', 'off'];
+const CARD_ORDER = ['lite', 'full', 'ultra', 'ristretto', 'off'];
 
 let input = '';
 let done = false;
@@ -48,7 +49,7 @@ function finish() {
         // copy it. Asking the model to place the `>` itself gets it wrong.
         const menu = CARD_ORDER.map((m) => {
           const mark = m === current ? '>' : ' ';
-          return `${mark} /espresso ${m.padEnd(8)}${LEVEL_HINTS[m]}`;
+          return `${mark} /espresso ${m.padEnd(11)}${LEVEL_HINTS[m]}`;
         }).join('\n');
         const card = [
           'espresso — cut the fluff',
@@ -98,9 +99,14 @@ function finish() {
     const current = normalizeMode(readMode()) || getDefaultMode();
     if (current !== 'off') {
       const carveOut = 'but if the user asked for detail, a walkthrough, or a written deliverable, give it in full';
+      // ristretto's cap is stricter than the generic one — saying "three
+      // bullets max" under a no-lists level would contradict the skill.
+      const cap = current === 'ristretto'
+        ? 'Two sentences max, no lists'
+        : 'Conclusion first, three bullets max, no padding';
       const reminders = [
-        `ESPRESSO ACTIVE — level: ${current} (${LEVEL_HINTS[current]}). Conclusion first, three bullets max, no padding — ${carveOut}.`,
-        `espresso on, level: ${current}. First sentence answers; cut openers, closers, and padding — ${carveOut}.`,
+        `ESPRESSO ACTIVE — level: ${current} (${LEVEL_HINTS[current]}). ${cap} — ${carveOut}.`,
+        `espresso on, level: ${current} (${LEVEL_HINTS[current]}). First sentence answers; cut openers, closers, and padding — ${carveOut}.`,
         `Reminder — espresso level: ${current} (${LEVEL_HINTS[current]}). Keep it to the answer, ${carveOut}.`,
       ];
       writeHookOutput('UserPromptSubmit', current, reminders[prompt.length % reminders.length]);

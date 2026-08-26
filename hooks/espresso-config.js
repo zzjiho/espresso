@@ -11,7 +11,7 @@ const path = require('path');
 const os = require('os');
 
 const DEFAULT_MODE = 'full';
-const MODES = ['off', 'lite', 'full', 'ultra'];
+const MODES = ['off', 'lite', 'full', 'ultra', 'ristretto'];
 
 function normalizeMode(mode) {
   if (typeof mode !== 'string') return null;
