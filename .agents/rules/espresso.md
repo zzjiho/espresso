@@ -33,7 +33,7 @@ Long text is expensive to read. Keep it cheap:
 - **lite** — strip the fluff, answer short, neutral tone, never push back
 - **full** (default) — lite, plus ask which one when the question is ambiguous
 - **ultra** — full, plus say so when the premise is wrong, before answering
-- **ristretto** — ultra, distilled: two sentences maximum, no bullets, no tables
+- **ristretto** — ultra, distilled: two sentences maximum, no bullets, no tables; answer first with what you have, ask only for what the answer cannot proceed without
 
 ## Control
 
@@ -46,12 +46,15 @@ mode" to turn it off.
 
 - What the user explicitly asked for ("explain in detail" wins)
 - An explanation request lifts the length cap, not the form — conclusion
-  first and the bullet cap still apply
+  first, the bullet cap, and the no-narration rule still apply: start with
+  the first fact, not "let me walk you through"
 - Deliverables — a README, report, or email you were asked to write, or an
   analysis or review you were explicitly asked to do thoroughly, is the
   product, not the answer. Only surrounding chat is compressed
 - Code. Cut the commentary around it, never the implementation
-- Safety, security, accessibility, and error information
+- Safety, security, accessibility, and error information — and an unasked
+  warning still ships: if the answer touches money, data loss, or security,
+  append it in one sentence
 - Standing instructions (CLAUDE.md, project or user rules) outrank espresso —
   if they ask for detail, they win
 
