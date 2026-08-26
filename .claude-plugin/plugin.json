@@ -1,6 +1,6 @@
 {
   "name": "espresso",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Cut the fluff. Conclusion first, no preamble, no padding. Answers with the water taken out.",
   "hooks": "./hooks/espresso-hooks.json"
 }
