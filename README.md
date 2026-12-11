@@ -78,6 +78,23 @@ espresso does not touch:
 - **Safety, security, accessibility, and error information.**
 - **Your standing instructions** — if CLAUDE.md or project rules ask for step-by-step detail, they outrank espresso.
 
+## Does it work?
+
+Measured inside Claude Code — the real plugin against no plugin, Claude Sonnet 5.5, 62 questions × 2 runs:
+
+| | without | with espresso (`full`) |
+|---|---|---|
+| median answer to a direct question | 440 chars | 120 chars |
+| answer in the first sentence | 93% | 100% |
+| list items per answer | 6.5 | 1.1 |
+| answer keys · information kept · needed warnings | 100% · 100% · 100% | 100% · 100% · 100% |
+
+The same holds after a long session (follow-up answers 234 → 76 chars once the agent has read 60 KB of code), in bug-fix reports (253 → 164 chars, 12/12 fixed either way), and at API level on Claude Haiku, Sonnet, and Opus 5.5.
+
+What it does not change on current Claude models: they already name a wrong premise and hold their ground when pushed — no capitulation in 96 pushback sessions, with espresso or without. There, espresso turns a 995-character "no" into a 311-character one.
+
+Method, every number, and what the benchmark changed in espresso: [benchmarks/README.md](benchmarks/README.md).
+
 ## Install
 
 ### Claude Code
@@ -182,6 +199,8 @@ npm test
 ```
 
 No runtime dependencies. Tests use Node's built-in `node:test` runner (Node 18+).
+
+The benchmark lives in `benchmarks/` with its own `package.json` (it calls the Claude API and needs `ANTHROPIC_API_KEY`) — see [benchmarks/README.md](benchmarks/README.md).
 
 The rules live in `skills/espresso/SKILL.md`. Three deployment files carry an abridged copy of that text — `AGENTS.md`, `.cursor/rules/espresso.mdc`, and `.agents/rules/espresso.md`. Each tool wants a different format, so they can't be symlinked. **Change the rules in all four places.** A test compares them and fails if they drift.
 

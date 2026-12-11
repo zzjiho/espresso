@@ -75,6 +75,23 @@ espresso가 손대지 않는 것:
 - **안전·보안·접근성·에러 정보.**
 - **네 상시 지시** — CLAUDE.md나 프로젝트 규칙이 단계별 설명을 요구하면 espresso보다 우선한다.
 
+## 효과가 있나
+
+Claude Code 안에서 쟀다 — 실제 플러그인을 켠 것과 끈 것, Claude Sonnet 5.5, 질문 62개 × 2회:
+
+| | espresso 없이 | espresso (`full`) |
+|---|---|---|
+| 직접 질문에 대한 답 길이 (중앙값) | 440자 | 120자 |
+| 첫 문장에 답이 있음 | 93% | 100% |
+| 답 하나당 목록 항목 | 6.5개 | 1.1개 |
+| 정답 키 · 정보 보존 · 필요한 경고 | 100% · 100% · 100% | 100% · 100% · 100% |
+
+긴 세션 뒤에도(에이전트가 코드 60KB를 읽은 다음의 후속 답 234 → 76자), 버그 수정 보고에서도(253 → 164자, 둘 다 12/12 수정), API로 직접 부른 Claude Haiku·Sonnet·Opus 5.5에서도 결과는 같다.
+
+요즘 Claude 모델에선 못 바꾸는 것도 있다. 틀린 전제는 원래 지적하고, 밀어붙여도 원래 버틴다 — espresso가 있든 없든 반박 세션 96개에서 굴복은 0번이었다. 여기서 espresso가 하는 일은 995자짜리 "아니요"를 311자로 줄이는 것뿐이다.
+
+측정 방법과 전체 수치, 벤치마크로 고친 것은 [benchmarks/README.md](benchmarks/README.md)에 있다.
+
 ## 설치
 
 ### Claude Code
@@ -177,6 +194,8 @@ npm test
 ```
 
 런타임 의존성 없음. 테스트는 Node 내장 `node:test` 러너를 쓴다 (Node 18+).
+
+벤치마크는 `benchmarks/`에 있고 `package.json`을 따로 쓴다. Claude API를 호출하므로 `ANTHROPIC_API_KEY`가 필요하다. 자세한 건 [benchmarks/README.md](benchmarks/README.md).
 
 규칙 본문은 `skills/espresso/SKILL.md`에 있다. 배포 파일 3개가 그 본문의 축약본을 들고 있다 — `AGENTS.md`, `.cursor/rules/espresso.mdc`, `.agents/rules/espresso.md`. 도구마다 형식이 달라 심볼릭 링크로 못 묶는다. **규칙을 고칠 땐 네 곳을 같이 고친다.** 테스트가 이 사본들을 비교해서 어긋나면 실패한다.
 
