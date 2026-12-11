@@ -314,6 +314,20 @@ test('mode-tracker: /espresso default ultra writes the config file, not the sess
   assert.strictEqual(state, 'lite', 'session state changed — default must not touch the session');
 });
 
+test('mode-tracker: /espresso default usage line lists every level', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'espresso-hook-'));
+  const xdg = fs.mkdtempSync(path.join(os.tmpdir(), 'espresso-xdg-'));
+  const stdout = execFileSync('node', [path.join(ROOT, 'hooks', 'espresso-mode-tracker.js')], {
+    input: JSON.stringify({ prompt: '/espresso default banana' }),
+    env: { ...process.env, CLAUDE_CONFIG_DIR: dir, XDG_CONFIG_HOME: xdg, PLUGIN_DATA: '' },
+    encoding: 'utf8',
+  });
+  assert.ok(stdout.includes('usage: /espresso default'), `missing usage line: "${stdout}"`);
+  for (const level of ['lite', 'full', 'ultra', 'ristretto', 'off']) {
+    assert.ok(stdout.includes(level), `usage line omits ${level}: "${stdout}"`);
+  }
+});
+
 test('statusline prints a badge only for active levels', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'espresso-hook-'));
   const script = path.join(ROOT, 'hooks', 'espresso-statusline.sh');
@@ -323,6 +337,9 @@ test('statusline prints a badge only for active levels', () => {
   assert.strictEqual(run(), '', 'expected empty output with no state file');
   fs.writeFileSync(path.join(dir, '.espresso-active'), 'ultra');
   assert.strictEqual(run(), '☕ ultra');
+  fs.writeFileSync(path.join(dir, '.espresso-active'), 'ristretto');
+  assert.strictEqual(run(), '☕ ristretto', 'ristretto is an active level and needs its badge');
   fs.writeFileSync(path.join(dir, '.espresso-active'), 'off');
   assert.strictEqual(run(), '', 'expected no badge when off');
 });
+

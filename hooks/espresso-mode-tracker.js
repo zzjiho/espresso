@@ -37,7 +37,7 @@ function finish() {
         const saved = writeDefaultMode(parts[2]);
         const message = saved
           ? `ESPRESSO DEFAULT SET — new sessions start in ${saved}`
-          : 'usage: /espresso default lite|full|ultra|off';
+          : 'usage: /espresso default lite|full|ultra|ristretto|off';
         writeHookOutput('UserPromptSubmit', readMode() || getDefaultMode(), message);
         return;
       }

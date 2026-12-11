@@ -7,5 +7,5 @@ f="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.espresso-active"
 [ -f "$f" ] || exit 0
 level=$(tr -d '[:space:]' < "$f" 2>/dev/null)
 case "$level" in
-  lite|full|ultra) printf '☕ %s' "$level" ;;
+  lite|full|ultra|ristretto) printf '☕ %s' "$level" ;;
 esac
