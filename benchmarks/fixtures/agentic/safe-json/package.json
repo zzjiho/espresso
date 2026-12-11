@@ -1,0 +1,5 @@
+{
+  "name": "safe-json",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}

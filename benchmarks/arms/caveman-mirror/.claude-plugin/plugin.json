@@ -1,0 +1,13 @@
+{
+  "name": "caveman-mirror",
+  "version": "0.0.0",
+  "description": "Benchmark-only stand-in for the caveman plugin: injects caveman's SKILL.md and per-turn reinforcement through the same two hooks, without running caveman's code.",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.js\"", "timeout": 10 } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/prompt.js\"", "timeout": 10 } ] }
+    ]
+  }
+}

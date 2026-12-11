@@ -1,0 +1,7 @@
+{
+  "name": "invoice-service",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

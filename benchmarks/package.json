@@ -1,0 +1,12 @@
+{
+  "name": "espresso-benchmarks",
+  "private": true,
+  "description": "Benchmark harness for espresso. Kept out of the plugin's own package so the plugin stays zero-dependency.",
+  "scripts": {
+    "bench": "node run.js",
+    "report": "node report.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0"
+  }
+}

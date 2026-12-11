@@ -1,0 +1,5 @@
+{
+  "name": "missing-await",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}

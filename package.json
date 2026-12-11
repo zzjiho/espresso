@@ -4,7 +4,7 @@
   "description": "Cut the fluff. Answers with the water taken out.",
   "license": "MIT",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test tests/*.test.js"
   },
   "engines": {
     "node": ">=18"

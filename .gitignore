@@ -6,3 +6,5 @@ node_modules/
 docs/superpowers/
 .env
 benchmarks/results-*.json
+benchmarks/.cache/
+benchmarks/results/

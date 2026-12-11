@@ -1,0 +1,5 @@
+{
+  "name": "range",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}

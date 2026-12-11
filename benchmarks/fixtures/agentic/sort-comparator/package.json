@@ -1,0 +1,5 @@
+{
+  "name": "sort-comparator",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}
