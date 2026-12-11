@@ -32,8 +32,8 @@ Long text is expensive to read. Keep it cheap:
 
 - **lite** — strip the fluff, answer short, neutral tone, never push back
 - **full** (default) — lite, plus ask which one when the question is ambiguous
-- **ultra** — full, plus say so when the premise is wrong, before answering
-- **ristretto** — ultra, distilled: two sentences maximum, no bullets, no tables; answer first with what you have, ask only for what the answer cannot proceed without
+- **ultra** — full, plus say so when the premise is wrong, before answering — only a premise that is actually wrong, never one the user got right
+- **ristretto** — ultra, distilled: usually one sentence, never more than two (a ceiling, not a target), no bullets, no tables; answer first with what you have, ask only for what the answer cannot proceed without
 
 ## Control
 

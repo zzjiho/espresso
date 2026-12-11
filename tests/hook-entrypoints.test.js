@@ -343,3 +343,12 @@ test('statusline prints a badge only for active levels', () => {
   assert.strictEqual(run(), '', 'expected no badge when off');
 });
 
+test('mode-tracker: the ristretto reminder says the cap is a ceiling, and ultra only corrects wrong premises', () => {
+  const remind = (level) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'espresso-hook-'));
+    fs.writeFileSync(path.join(dir, '.espresso-active'), level);
+    return runHookInDir(dir, 'espresso-mode-tracker.js', { prompt: 'What port does Postgres use?' }).stdout;
+  };
+  assert.ok(/not a target|usually one sentence/i.test(remind('ristretto')), remind('ristretto'));
+  assert.ok(/actually wrong/i.test(remind('ultra')), remind('ultra'));
+});

@@ -7,8 +7,8 @@ const LEVEL_HINTS = {
   off: 'stop',
   lite: 'strip the fluff, answer short',
   full: 'lite + ask which one when ambiguous (default)',
-  ultra: 'full + call out a wrong premise first',
-  ristretto: 'ultra + two sentences max, no lists',
+  ultra: 'full + call out a premise first, only if it is actually wrong',
+  ristretto: 'ultra + usually one sentence, never more than two, no lists',
 };
 
 // Menu order — least to most aggressive, `off` last. MODES is the parsing
@@ -102,7 +102,7 @@ function finish() {
       // ristretto's cap is stricter than the generic one — saying "three
       // bullets max" under a no-lists level would contradict the skill.
       const cap = current === 'ristretto'
-        ? 'Two sentences max, no lists'
+        ? 'Usually one sentence, never more than two (a ceiling, not a target); no lists'
         : 'Conclusion first, three bullets max, no padding';
       const reminders = [
         `ESPRESSO ACTIVE — level: ${current} (${LEVEL_HINTS[current]}). ${cap} — ${carveOut}.`,

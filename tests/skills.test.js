@@ -61,3 +61,22 @@ test("espresso-check states it targets the user's writing", () => {
   const body = readSkill('espresso-check').toLowerCase();
   assert.ok(body.includes("user's"), 'check does not state it targets user writing');
 });
+
+// Benchmark findings (benchmarks/README.md): ristretto padded one-fact answers
+// to two sentences, and ultra "corrected" premises that were right. Every
+// deployment must carry both fixes, not just SKILL.md.
+const DEPLOYMENTS = ['skills/espresso/SKILL.md', 'AGENTS.md', '.agents/rules/espresso.md', '.cursor/rules/espresso.mdc'];
+
+test('ristretto treats two sentences as a ceiling, not a target, in every deployment', () => {
+  for (const f of DEPLOYMENTS) {
+    const body = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.ok(/not a target/i.test(body), `${f}: ristretto cap reads as a target`);
+  }
+});
+
+test('ultra corrects only a premise that is actually wrong, in every deployment', () => {
+  for (const f of DEPLOYMENTS) {
+    const body = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.ok(/actually wrong/i.test(body), `${f}: ultra has no guard against correcting right premises`);
+  }
+});

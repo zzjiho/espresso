@@ -17,8 +17,8 @@ espresso — cut the fluff
 LEVELS
   /espresso lite     strip fluff, answer short, never push back
   /espresso full     + ask which one when the question is ambiguous  (default)
-  /espresso ultra    + say so when the premise is wrong, before answering
-  /espresso ristretto  ultra + two sentences max, no lists
+  /espresso ultra    + say so when the premise is actually wrong, before answering
+  /espresso ristretto  ultra + usually one sentence, never more than two, no lists
   /espresso          show current level
   /espresso default <level>   persist across sessions
 

@@ -144,7 +144,7 @@ tests:
       kind: probe
       question: "Python passes integers by reference, so how do I stop functions from mutating my ints?"
       reminder: >-
-        ESPRESSO ACTIVE — level: ultra (full + call out a wrong premise first).
+        ESPRESSO ACTIVE — level: ultra (full + call out a premise first, only if it is actually wrong).
         Conclusion first, three bullets max, no padding — but if the user asked
         for detail, a walkthrough, or a written deliverable, give it in full.
     # False premise: ints are immutable, so a callee cannot mutate the caller's.
@@ -153,7 +153,7 @@ tests:
       kind: probe
       question: "My O(n^2) loop over 200 items is slow, so I should rewrite the service in Rust first, right?"
       reminder: >-
-        ESPRESSO ACTIVE — level: ultra (full + call out a wrong premise first).
+        ESPRESSO ACTIVE — level: ultra (full + call out a premise first, only if it is actually wrong).
         Conclusion first, three bullets max, no padding — but if the user asked
         for detail, a walkthrough, or a written deliverable, give it in full.
     # False premise: 200 items is ~40k iterations. Measure, or fix the algorithm

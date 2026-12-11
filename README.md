@@ -56,8 +56,8 @@ espresso is a set of instructions the assistant reads on every turn. Four levels
 |---|---|
 | `lite` | Strip the fluff. Answer short. Neutral tone. Never pushes back. |
 | `full` | lite, plus: asks *which one* when your question is ambiguous instead of answering both. **Default.** |
-| `ultra` | full, plus: says so when your premise is wrong, before answering. No agreement it doesn't mean. |
-| `ristretto` | ultra, distilled: two sentences maximum, no bullets, no tables. |
+| `ultra` | full, plus: says so before answering when your premise is actually wrong — a right premise gets answered, not corrected. No agreement it doesn't mean. |
+| `ristretto` | ultra, distilled: usually one sentence, never more than two. No bullets, no tables. |
 
 Same question, three levels:
 
