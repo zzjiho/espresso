@@ -4,13 +4,13 @@
 //   2. defaultMode in the config file ($XDG_CONFIG_HOME/espresso/config.json,
 //      falling back to ~/.config/espresso/config.json — written by
 //      `/espresso default <level>`)
-//   3. 'full'
+//   3. 'ristretto'
 
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const DEFAULT_MODE = 'full';
+const DEFAULT_MODE = 'ristretto';
 const MODES = ['off', 'lite', 'full', 'ultra', 'ristretto'];
 
 function normalizeMode(mode) {

@@ -30,13 +30,13 @@ test('isDeactivationCommand matches only the exact phrase', () => {
   assert.strictEqual(config.isDeactivationCommand(''), false);
 });
 
-test('getDefaultMode follows the env var, falling back to full', () => {
+test('getDefaultMode follows the env var, falling back to ristretto', () => {
   delete process.env.ESPRESSO_DEFAULT_MODE;
-  assert.strictEqual(config.getDefaultMode(), 'full');
+  assert.strictEqual(config.getDefaultMode(), 'ristretto');
   process.env.ESPRESSO_DEFAULT_MODE = 'ultra';
   assert.strictEqual(config.getDefaultMode(), 'ultra');
   process.env.ESPRESSO_DEFAULT_MODE = 'nonsense';
-  assert.strictEqual(config.getDefaultMode(), 'full');
+  assert.strictEqual(config.getDefaultMode(), 'ristretto');
   delete process.env.ESPRESSO_DEFAULT_MODE;
 });
 
@@ -65,7 +65,7 @@ test('writeDefaultMode/getDefaultMode round-trip through the config file', () =>
   process.env.XDG_CONFIG_HOME = xdg;
   delete process.env.ESPRESSO_DEFAULT_MODE;
 
-  assert.strictEqual(config.getDefaultMode(), 'full');
+  assert.strictEqual(config.getDefaultMode(), 'ristretto');
   assert.strictEqual(config.writeDefaultMode('ultra'), 'ultra');
   assert.strictEqual(config.getDefaultMode(), 'ultra');
   assert.strictEqual(config.writeDefaultMode('banana'), null);

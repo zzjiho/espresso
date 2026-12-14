@@ -27,7 +27,7 @@ function runHook(script, promptObj, extraEnv = {}, extraArgs = []) {
 
 test('activate writes the default mode and emits the rules', () => {
   const { stdout, mode } = runHook('espresso-activate.js', null);
-  assert.strictEqual(mode, 'full');
+  assert.strictEqual(mode, 'ristretto');
   assert.ok(stdout.includes('ESPRESSO ACTIVE'), 'rules not injected');
   assert.ok(stdout.includes('# Espresso'), 'missing SKILL body');
 });
@@ -39,7 +39,7 @@ test('activate wraps SubagentStart output in hookSpecificOutput JSON', () => {
   assert.strictEqual(mode, null, 'SubagentStart created a state file');
   const parsed = JSON.parse(stdout);
   assert.strictEqual(parsed.hookSpecificOutput.hookEventName, 'SubagentStart');
-  assert.ok(parsed.hookSpecificOutput.additionalContext.includes('level: full'), 'default level not injected');
+  assert.ok(parsed.hookSpecificOutput.additionalContext.includes('level: ristretto'), 'default level not injected');
   assert.ok(parsed.hookSpecificOutput.additionalContext.includes('ESPRESSO ACTIVE'), 'rules not injected');
 });
 
@@ -53,7 +53,7 @@ test('activate: startup source discards the stored level and resets to default',
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'espresso-hook-'));
   fs.writeFileSync(path.join(dir, '.espresso-active'), 'ultra');
   const { mode } = runHookInDir(dir, 'espresso-activate.js', { source: 'startup' });
-  assert.strictEqual(mode, 'full', 'startup did not reset the stored level');
+  assert.strictEqual(mode, 'ristretto', 'startup did not reset the stored level');
 });
 
 test('activate: resume source keeps the stored level', () => {
@@ -82,7 +82,7 @@ test('activate: stored off survives compact without re-activating', () => {
 test('activate: missing state file falls back to default even on resume', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'espresso-hook-'));
   const { mode } = runHookInDir(dir, 'espresso-activate.js', { source: 'resume' });
-  assert.strictEqual(mode, 'full', 'did not fall back to default with no stored value');
+  assert.strictEqual(mode, 'ristretto', 'did not fall back to default with no stored value');
 });
 
 test('activate: SubagentStart keeps stored ultra and leaves the state file alone', () => {
@@ -112,8 +112,8 @@ test('activate: corrupt state file falls back to default on resume', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'espresso-hook-'));
   fs.writeFileSync(path.join(dir, '.espresso-active'), 'garbage');
   const { mode, stdout } = runHookInDir(dir, 'espresso-activate.js', { source: 'resume' });
-  assert.strictEqual(mode, 'full', 'corrupt value was used without validation');
-  assert.ok(stdout.includes('level: full'), 'injected rules reflect the garbage value');
+  assert.strictEqual(mode, 'ristretto', 'corrupt value was used without validation');
+  assert.ok(stdout.includes('level: ristretto'), 'injected rules reflect the garbage value');
   assert.ok(!stdout.includes('garbage'), 'garbage was injected verbatim');
 });
 
@@ -125,7 +125,7 @@ test('activate: corrupt state file falls back to default on SubagentStart too', 
   // is correct — what must be validated is the injected level.
   assert.strictEqual(mode, 'garbage', 'SubagentStart touched the state file');
   const parsed = JSON.parse(stdout);
-  assert.ok(parsed.hookSpecificOutput.additionalContext.includes('level: full'), 'SubagentStart path did not validate the corrupt value');
+  assert.ok(parsed.hookSpecificOutput.additionalContext.includes('level: ristretto'), 'SubagentStart path did not validate the corrupt value');
   assert.ok(!parsed.hookSpecificOutput.additionalContext.includes('garbage'), 'garbage was injected verbatim');
 });
 

@@ -6,9 +6,9 @@ const { readMode, setMode, writeHookOutput } = require('./espresso-runtime');
 const LEVEL_HINTS = {
   off: 'stop',
   lite: 'strip the fluff, answer short',
-  full: 'lite + ask which one when ambiguous (default)',
+  full: 'lite + ask which one when ambiguous',
   ultra: 'full + call out a premise first, only if it is actually wrong',
-  ristretto: 'ultra + usually one sentence, never more than two, no lists',
+  ristretto: 'ultra + usually one sentence, never more than two, no lists (default)',
 };
 
 // Menu order — least to most aggressive, `off` last. MODES is the parsing
