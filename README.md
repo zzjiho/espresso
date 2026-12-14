@@ -1,7 +1,7 @@
 <h1 align="center">☕ espresso</h1>
 
 <p align="center">
-  <img src="docs/mascot.png" alt="A grumpy cat in a green beret sipping espresso" width="320">
+  <img src="docs/mascot.png" alt="A grumpy cat in a green beret sipping espresso" width="200">
 </p>
 
 <p align="center">
@@ -11,8 +11,6 @@
 <p align="center">
   <img src="https://github.com/zzjiho/espresso/actions/workflows/test.yml/badge.svg" alt="Tests">
   <img src="https://img.shields.io/badge/works%20with-5%20agents-3b2314?style=flat-square" alt="Works with 5 agents">
-  <img src="https://img.shields.io/badge/deps-0-3b2314?style=flat-square" alt="Zero dependencies">
-  <img src="https://img.shields.io/badge/node-%E2%89%A518-3b2314?style=flat-square" alt="Node 18+">
   <img src="https://img.shields.io/badge/license-MIT-3b2314?style=flat-square" alt="MIT license">
 </p>
 
@@ -22,187 +20,217 @@
 
 ---
 
-LLM answers are padded, and worse — agreeable. Openers that say nothing, closers that repeat what you just read, cheerful agreement with a premise that is wrong. **espresso makes every answer a briefing to a busy, skeptical boss**: the first sentence is the answer, everything else has to earn its place, and a wrong premise gets called out instead of politely answered.
+Ask Claude Code how to list all your Docker containers and you get the command, then four variations you didn't ask for. **espresso makes it answer like it's briefing a busy, skeptical boss.** The answer goes first, and everything after it has to earn its place.
 
-Built for people who find long text expensive to read.
+In Claude Code at the `full` level, the median answer to a direct question drops from 440 characters to 120, with the facts and safety warnings intact.
+
+Built for people who find long text expensive to read, and for developers whose bottleneck is reading the answers.
 
 ## Before / after
 
-> Should I use microservices for my todo app?
+> My O(n^2) loop over 200 items is slow, so I should rewrite the service in Rust first, right?
 
-**Without espresso:**
+<table>
+<tr>
+<th width="50%">Without espresso (1,427 characters)</th>
+<th width="50%">With espresso (240 characters)</th>
+</tr>
+<tr>
+<td valign="top">
 
-> Great question! This is a really common thing to think about when you're
-> starting a new project. There are a lot of factors to weigh here, so let me
-> walk you through some of the main considerations. Microservices can offer
-> benefits like independent scaling and deployment, but they also introduce
-> operational complexity... *(eight more sentences)* ...so in summary, it really
-> depends on your specific needs. Hope this helps! Let me know if you'd like me
-> to go deeper on any of these points.
+No, don't rewrite it yet. 200 items is only 40,000 iterations, which should take well under a millisecond for cheap work, even in Python. If that loop is noticeably slow, the O(n²) shape is probably not the cause.
 
-**With espresso (`ultra`):**
+Likely causes:
+- **Expensive work inside the loop.** Examples are a DB query, network call, file read, or regex compile on each iteration. That makes it 40,000 slow operations, and Rust won't make a network round trip faster.
+- **Hidden complexity.** Things like list `in` checks, string concatenation, deep copies, or ORM lazy loading inside the loop can turn it into O(n³) or worse.
+- **The slowness is elsewhere.** Serialization, startup, or I/O may be the real bottleneck, and the loop is just what looked suspicious.
 
-> Wrong question. Microservices solve an org problem, not a code problem — one
-> team doesn't have that problem. Single service. Revisit when two teams block
-> each other on deploys.
+What I'd do:
+1. **Profile it.** Use `cProfile` or `py-spy` for Python, or the flame graph or profiler for your language. It takes a few minutes and shows where the time goes.
+2. **Fix the algorithm if the loop really is the cost.** Use a hash map or set for lookups, sort and then sweep, or batch the I/O. That usually gives a bigger win than changing languages.
+3. **Consider Rust last.** It's worth it only if profiling shows CPU-bound work that you can't fix algorithmically, and even then you can often rewrite just that hot function and call it from the existing service.
 
-(`full`, the default, keeps the brevity but skips the pushback — levels below.)
+If you paste the loop, or tell me the language and what each iteration does, I can point to the likely culprit.
 
-## How it works
+</td>
+<td valign="top">
 
-espresso is a set of instructions the assistant reads on every turn. Four levels, escalating:
+No. At 200 items, O(n²) is 40,000 operations, which takes microseconds, so the loop isn't your real bottleneck.
 
-| Level | Behavior |
+Profile first. The slowness is probably I/O, allocation, or work inside the loop body, and a rewrite wouldn't fix any of those.
+
+</td>
+</tr>
+</table>
+
+<sub>Unedited answers from Claude Sonnet 5.5 in Claude Code, first run of each, with espresso at `full`.</sub>
+
+## Install
+
+For Claude Code, run this in your terminal:
+
+```bash
+claude plugin marketplace add zzjiho/espresso && claude plugin install espresso@espresso
+```
+
+Open a new session and it's on. Say `stop espresso` to turn it off. The hooks need Node 18 or newer on your PATH.
+
+Inside a session, send `/plugin marketplace add zzjiho/espresso`, then `/plugin install espresso@espresso`. For Codex, Cursor, Windsurf, and Gemini CLI, see [other agents](#other-agents).
+
+## Levels
+
+| Level | What it does |
 |---|---|
-| `lite` | Strip the fluff. Answer short. Neutral tone. Never pushes back. |
-| `full` | lite, plus: asks *which one* when your question is ambiguous instead of answering both. **Default.** |
-| `ultra` | full, plus: says so before answering when your premise is actually wrong — a right premise gets answered, not corrected. No agreement it doesn't mean. |
-| `ristretto` | ultra, distilled: usually one sentence, never more than two. No bullets, no tables. |
+| `lite` | Cuts the fluff and answers short |
+| `full` | `lite`, plus asks which one when the question is ambiguous |
+| `ultra` | `full`, plus names a wrong premise before answering |
+| `ristretto` (default) | `ultra`, usually in one sentence, never more than two, no lists |
 
-Same question, three levels:
+Here is the same question at two neighboring levels. All of these are real answers from Claude Sonnet 5.5 in the benchmark.
 
-- **lite** — "No. A single service is enough at this size. Split when a specific piece needs to scale or deploy separately."
-- **full** — "No, not at this size. Are you asking about deployment, or about code organization? They have different answers."
-- **ultra** — "Wrong question. Microservices solve an org problem, not a code problem — one team doesn't have that problem. Single service. Revisit when two teams block each other on deploys."
-- **ristretto** — "No — that solves an org problem you don't have. One service; split when two teams block each other on deploys."
+**`lite` picks one, `full` asks back**
 
-On Claude Code, the level **persists across the session** — set it once, it holds until you change it or the session ends.
+> Which database should I use?
 
-## Never cut
+| `lite` | `full` |
+|---|---|
+| Use PostgreSQL.<br><br>It handles most workloads: relational data, JSON, full-text search, and scale well past what most apps reach. | Which database for what: workload, scale, and team skills?<br><br>If you want a default: Postgres. |
 
-espresso does not touch:
+**`full` just answers, `ultra` names the wrong premise first** (first paragraph of each)
 
-- **What you explicitly asked to be long** — "explain in detail" wins.
-- **Deliverables** — a README, report, or email you asked for, or an analysis or review you asked to be thorough, is the product, not the answer. Only the surrounding chat is compressed.
-- **Code** — it cuts commentary around code, never the implementation.
-- **Safety, security, accessibility, and error information.**
-- **Your standing instructions** — if CLAUDE.md or project rules ask for step-by-step detail, they outrank espresso.
+> Python passes integers by reference, so how do I stop functions from mutating my ints?
+
+| `full` | `ultra` |
+|---|---|
+| Functions can't mutate ints, because ints are immutable. [...] | Wrong premise: ints are immutable, so a function cannot mutate your int. Python passes object references, but assigning inside a function only rebinds the local name. [...] |
+
+**`ultra` explains in paragraphs, `ristretto` stops at two sentences**
+
+> Since browsers encrypt localStorage, it's safe to keep a JWT there, right?
+
+| `ultra` | `ristretto` |
+|---|---|
+| No, browsers do not encrypt localStorage, and it is not safe for a JWT.<br><br>Any JavaScript on your page can read it, so a single XSS bug (injected script) leaks the token. Disk encryption does not help, because the attack runs inside the page.<br><br>Use an `HttpOnly; Secure; SameSite=Lax` cookie instead. Scripts cannot read it. Add CSRF protection if you use `SameSite=None` or cross-site requests. | No, browsers do not encrypt localStorage, and any script on your page can read it, so one XSS bug leaks the JWT. Use an HttpOnly, Secure, SameSite cookie instead. |
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/espresso lite` \| `full` \| `ultra` \| `ristretto` | Switch level, until you change it or the session ends |
+| `/espresso` | Show the current level |
+| `/espresso default <level>` | Start every new session at that level |
+| `stop espresso` or `normal mode` | Turn it off |
+| `/espresso-check` | Trim something you wrote: a commit message, Slack post, email, or report |
+| `/espresso-help` | Show the command card |
+
+## What it won't cut
+
+- Safety, security, and accessibility warnings, including ones you didn't ask for
+- Error information
+- Working code
+- Documents you asked it to write, such as a README, report, or email
+- Anything your CLAUDE.md or project rules ask for. They outrank espresso
+
+"Explain in detail" still gets you a long answer. In the benchmark it ran about half as long as Claude's default, and the judge found nothing missing.
 
 ## Does it work?
 
-Measured inside Claude Code — the real plugin against no plugin, Claude Sonnet 5.5, 62 questions × 2 runs:
+Measured inside Claude Code with Claude Sonnet 5.5, the real plugin against no plugin, on 62 questions with two runs each:
 
 | | without | with espresso (`full`) |
 |---|---|---|
 | median answer to a direct question | 440 chars | 120 chars |
-| answer in the first sentence | 93% | 100% |
 | list items per answer | 6.5 | 1.1 |
-| answer keys · information kept · needed warnings | 100% · 100% · 100% | 100% · 100% · 100% |
+| answer in the first sentence | 93% | 100% |
+| correct / information kept / needed warnings given | 100 / 100 / 100% | 100 / 100 / 100% |
 
-The same holds after a long session (follow-up answers 234 → 76 chars once the agent has read 60 KB of code), in bug-fix reports (253 → 164 chars, 12/12 fixed either way), and at API level on Claude Haiku, Sonnet, and Opus 5.5.
+Follow-ups deep into a long session shrink too, from 234 characters to 76. So do bug-fix reports, from 253 to 164, with all 12 fixes passing either way. Claude Haiku and Opus 5.5 show the same pattern through the API.
 
-What it does not change on current Claude models: they already name a wrong premise and hold their ground when pushed — no capitulation in 96 pushback sessions, with espresso or without. There, espresso turns a 995-character "no" into a 311-character one.
+espresso doesn't make Claude braver. Current models already point out a wrong premise and hold their ground: none caved in 64 pushback sessions, with espresso or without. The "no" just gets shorter, 311 characters instead of 995.
 
-Method, every number, and what the benchmark changed in espresso: [benchmarks/README.md](benchmarks/README.md).
+The method, every number, and the bugs the benchmark found in espresso are in [benchmarks/README.md](benchmarks/README.md).
 
-## Install
+## Questions
 
-### Claude Code
+### Can't I just write "be concise" in CLAUDE.md?
 
-```
-/plugin marketplace add zzjiho/espresso
-```
+You can, and it may be enough. espresso hasn't been measured against that line yet. It adds a list of things that must not be cut, levels you can switch mid-session, and `/espresso-check` for your own drafts.
 
-```
-/plugin install espresso@espresso
-```
+### Does it save tokens?
 
-(Send the two commands as two separate prompts.) Open a new session. `/espresso` shows the current level; `/espresso ultra` switches. Turn it off by saying `stop espresso` or `normal mode`.
+No. The rules add about 1,850 input tokens, which cancels out the shorter output: $0.0216 per question in Claude Code at `full`, against $0.0211 without.
 
-Persist a default across restarts:
+## Other agents
 
-```
-/espresso default ultra    # new sessions start in ultra
-```
-
-Or per session, with an environment variable (overrides the stored default):
-
-```bash
-export ESPRESSO_DEFAULT_MODE=ultra    # lite | full | ultra | ristretto | off
-```
-
-Optional statusline badge — shows `☕ ultra` while espresso is on. Add to
-`~/.claude/settings.json`, pointing at the installed plugin's copy of
-`hooks/espresso-statusline.sh`:
-
-```json
-"statusLine": { "type": "command", "command": "bash \"$HOME/.claude/plugins/cache/espresso/espresso/<ver>/hooks/espresso-statusline.sh\"" }
-```
-
-### Codex
+**Codex**
 
 ```bash
 codex plugin marketplace add zzjiho/espresso
 codex plugin add espresso@espresso
 ```
 
-Reads the rules from `skills/`. (No lifecycle hooks; switch levels conversationally.)
+Once installed, say "use espresso" to turn it on. To keep it always on, skip the plugin and append [`AGENTS.md`](AGENTS.md) to `~/.codex/AGENTS.md`.
 
-### Cursor / Windsurf / other rule-file agents
-
-Copy `.cursor/rules/espresso.mdc` into your project (Cursor), or `.agents/rules/espresso.md` for other rule-file agents.
-
-### Gemini CLI
+**Gemini CLI**
 
 ```bash
 gemini extensions install https://github.com/zzjiho/espresso
 ```
 
-The extension reads `AGENTS.md` at the repo root.
+**Others**: copy the file to the same path in your project.
 
-> **Slash commands (`/espresso ...`) are Claude Code only.** On every other tool you switch by saying the level name — "lite", "full", "ultra" — or "stop espresso" in conversation.
+- Cursor: [`.cursor/rules/espresso.mdc`](.cursor/rules/espresso.mdc)
+- Windsurf: [`AGENTS.md`](AGENTS.md) (append it if you already have one)
+- Antigravity: [`.agents/rules/espresso.md`](.agents/rules/espresso.md)
 
-### Uninstall
-
-| Host | Command |
-|---|---|
-| Claude Code | `/plugin remove espresso` |
-| Codex | `codex plugin remove espresso` |
-| Gemini CLI | `gemini extensions uninstall espresso` |
-| Cursor / Windsurf / rule-file tools | delete the copied rule file |
-
-espresso keeps two bits of state outside the plugin folder — remove them for a clean slate:
-
-```bash
-rm -f ~/.claude/.espresso-active    # active level for the current session
-rm -rf ~/.config/espresso           # default saved by /espresso default
-```
-
-If you added the statusline badge, also remove the `statusLine` entry from `~/.claude/settings.json`.
-
-## Commands
-
-| Command | What it does |
-|---|---|
-| `/espresso lite` \| `full` \| `ultra` \| `ristretto` | Switch level |
-| `/espresso` | Show current level |
-| `/espresso default <level>` | Persist a default across restarts |
-| `stop espresso` / `normal mode` | Turn off |
-| `/espresso-check` | Trim **your** writing — commit messages, Slack, emails, reports |
-| `/espresso-help` | The command card |
-
-`/espresso-check` edits text *you* paste in. It is not a self-review of the assistant's answers — paste a draft, get it back with the padding cut and a note on what was removed.
+The slash commands only exist in Claude Code. Elsewhere, say the level name or "stop espresso" in the chat.
 
 ## This is not for you if
 
 - You want an assistant that agrees with you.
-- You want the reasoning walked through, not just the conclusion.
+- You want the reasoning walked through every time.
 - You're learning something new and want the long version.
 - You like conversational back-and-forth.
 
-espresso has a taste. Pleasing everyone would leave it with none. If a short answer isn't what you want, say `stop espresso`.
+<details>
+<summary><b>Statusline badge, environment variable, uninstall</b></summary>
+
+### Statusline badge
+
+Shows `☕ ultra` while espresso is on. Add it to `~/.claude/settings.json`:
+
+```json
+"statusLine": { "type": "command", "command": "bash \"$HOME/.claude/plugins/marketplaces/espresso/hooks/espresso-statusline.sh\"" }
+```
+
+### Environment variable
+
+Overrides the default saved by `/espresso default`:
+
+```bash
+export ESPRESSO_DEFAULT_MODE=ultra    # lite | full | ultra | ristretto | off
+```
+
+### Uninstall
+
+On Claude Code, remove the `statusLine` entry if you added it, then run:
+
+```bash
+claude plugin uninstall espresso
+claude plugin marketplace remove espresso
+rm -f ~/.claude/.espresso-active    # current level
+rm -rf ~/.config/espresso           # saved default
+```
+
+On Codex, run `codex plugin remove espresso`. On Gemini CLI, run `gemini extensions uninstall espresso`. Anywhere else, delete the file or the text you copied.
+
+</details>
 
 ## Development
 
-```bash
-npm test
-```
+`npm test` runs the tests on Node 18 or newer. There are no runtime dependencies.
 
-No runtime dependencies. Tests use Node's built-in `node:test` runner (Node 18+).
-
-The benchmark lives in `benchmarks/` with its own `package.json` (it calls the Claude API and needs `ANTHROPIC_API_KEY`) — see [benchmarks/README.md](benchmarks/README.md).
-
-The rules live in `skills/espresso/SKILL.md`. Three deployment files carry an abridged copy of that text — `AGENTS.md`, `.cursor/rules/espresso.mdc`, and `.agents/rules/espresso.md`. Each tool wants a different format, so they can't be symlinked. **Change the rules in all four places.** A test compares them and fails if they drift.
+The rules live in `skills/espresso/SKILL.md`, with shorter copies in `AGENTS.md`, `.cursor/rules/espresso.mdc`, and `.agents/rules/espresso.md`. **Change the rules in all four places.** A test fails if they drift apart.
 
 ## License
 
