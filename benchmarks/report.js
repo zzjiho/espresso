@@ -68,7 +68,7 @@ const NUMERIC = {
 };
 
 function armsOf(rows) {
-  const order = ['baseline', 'lite', 'full', 'ultra', 'ristretto', 'caveman'];
+  const order = ['baseline', 'lite', 'full', 'ultra', 'ristretto'];
   const present = [...new Set(rows.map((r) => r.arm))];
   return present.sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) || a.localeCompare(b));
 }
@@ -165,8 +165,7 @@ function render(rows, meta = {}) {
   const out = [];
   out.push(`# espresso benchmark — ${meta.model || '?'}`);
   out.push('');
-  out.push(`generator \`${meta.model}\` (effort ${meta.effort}) · judge \`${meta.judgeModel}\` (effort ${meta.judgeEffort || 'low'}) · reps ${meta.reps} · git ${meta.git || '?'} · SKILL ${meta.skillSha || '?'}` +
-    (meta.cavemanSha ? ` · caveman ${meta.cavemanSha}` : ''));
+  out.push(`generator \`${meta.model}\` (effort ${meta.effort}) · judge \`${meta.judgeModel}\` (effort ${meta.judgeEffort || 'low'}) · reps ${meta.reps} · git ${meta.git || '?'} · SKILL ${meta.skillSha || '?'}`);
   out.push('');
   out.push('Rates: mean of per-case rates; 95% interval from resampling cases (reps of one case are not independent); "Nc" = number of cases. Lower is better where marked ↓.');
   out.push('');

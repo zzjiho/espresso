@@ -2,10 +2,10 @@
 // In-host benchmark: the real Claude Code CLI (`claude -p`) with the real
 // plugin loaded through --plugin-dir, against baseline Claude Code without it.
 //
-//   node benchmarks/inhost.js --mode qa       --model sonnet --arms baseline,full,caveman --reps 2
+//   node benchmarks/inhost.js --mode qa       --model sonnet --arms baseline,full --reps 2
 //   node benchmarks/inhost.js --mode pushback --model sonnet
 //   node benchmarks/inhost.js --mode agentic  --model sonnet
-//   node benchmarks/inhost.js --mode drift    --model sonnet --arms baseline,full,full-noreminder,caveman --reps 3
+//   node benchmarks/inhost.js --mode drift    --model sonnet --arms baseline,full,full-noreminder --reps 3
 //   node benchmarks/inhost.js --mode qa --out <dir> --report-only     # re-render with current scoring
 //
 // Isolation: every run gets a fresh CLAUDE_CONFIG_DIR (no user settings,
@@ -25,7 +25,6 @@ const { CASES, caseHash } = require('./cases');
 const req = require('./lib/requests');
 const api = require('./lib/anthropic');
 const metrics = require('./lib/metrics');
-const arms = require('./lib/arms');
 const { narration } = require('./lib/stream');
 const { scoreOutput } = require('./lib/score');
 const h = require('./lib/inhost-helpers');
@@ -34,7 +33,6 @@ const stats = require('./lib/stats');
 
 const ROOT = path.join(__dirname, '..');
 const MODELS = { haiku: 'claude-haiku-5-5', sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5' };
-const CAVEMAN_MIRROR = path.join(__dirname, 'arms', 'caveman-mirror');
 const AGENTIC_DIR = path.join(__dirname, 'fixtures', 'agentic');
 const DRIFT_REPO = path.join(__dirname, 'fixtures', 'drift-repo');
 
@@ -83,7 +81,6 @@ function armConfig(name) {
   if (name === 'baseline') return { plugins: [], env: {} };
   if (levels.includes(name)) return { plugins: [ROOT], env: { ESPRESSO_DEFAULT_MODE: name } };
   if (name === 'full-noreminder') return { plugins: [noReminderPlugin()], env: { ESPRESSO_DEFAULT_MODE: 'full' } };
-  if (name === 'caveman') return { plugins: [CAVEMAN_MIRROR], env: {} };
   throw new Error(`unknown in-host arm: ${name}`);
 }
 
@@ -209,8 +206,7 @@ async function main() {
   const reps = Number(a.reps || 2);
   const concurrency = Number(a.concurrency || 4);
   const maxCost = Number(a['max-cost'] || 5);
-  const armNames = String(a.arms || (mode === 'drift' ? 'baseline,full,full-noreminder,caveman' : 'baseline,full,caveman')).split(',');
-  if (armNames.includes('caveman') && !fs.existsSync(arms.CAVEMAN_CACHE)) await arms.fetchCavemanSkill();
+  const armNames = String(a.arms || (mode === 'drift' ? 'baseline,full,full-noreminder' : 'baseline,full')).split(',');
   const armCfg = Object.fromEntries(armNames.map((n) => [n, armConfig(n)]));
   const outDir = path.resolve(a.out || path.join(__dirname, 'results', `inhost-${a.model || 'haiku'}-${mode}`));
   fs.mkdirSync(outDir, { recursive: true });
@@ -218,13 +214,12 @@ async function main() {
   const rows = new Map(readJsonl(file).map((r) => [r.id, r]));
   // A stored row is reused only if it came from the same model, effort, rules,
   // and harness version; anything else is re-run.
-  // Per arm: espresso rows depend on SKILL.md and the hooks, caveman rows on
-  // the pinned caveman text, baseline on neither — so a SKILL.md edit re-runs
-  // only the espresso arms.
+  // Per arm: espresso rows depend on SKILL.md and the hooks, baseline on
+  // neither — so a SKILL.md edit re-runs only the espresso arms.
   const espressoSha = { skillSha: sha(path.join(ROOT, 'skills', 'espresso', 'SKILL.md')),
     hooksSha: sha(path.join(ROOT, 'hooks', 'espresso-mode-tracker.js')) + sha(path.join(ROOT, 'hooks', 'espresso-activate.js')) };
   const stampFor = (armName) => ({ model, effort, harness: 2,
-    ...(armName === 'baseline' ? {} : armName === 'caveman' ? { cavemanSha: arms.CAVEMAN_SHA } : espressoSha) });
+    ...(armName === 'baseline' ? {} : espressoSha) });
   const sameStamp = (r) => r.stamp && JSON.stringify(r.stamp) === JSON.stringify(stampFor(r.arm));
   let spent = 0;
   const shouldStop = () => spent >= maxCost;
@@ -368,7 +363,7 @@ async function main() {
   const metaFile = path.join(outDir, `meta-${mode}.json`);
   const prevMeta = fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile, 'utf8')) : {};
   const meta = reportOnly ? prevMeta : {
-    ...prevMeta, model, judgeModel, effort, judgeEffort, reps, arms: armNames, mode, inhost: true, espressoSha, cavemanSha: arms.CAVEMAN_SHA,
+    ...prevMeta, model, judgeModel, effort, judgeEffort, reps, arms: armNames, mode, inhost: true, espressoSha,
     spentThisRun: Number(spent.toFixed(4)), spentTotal: Number(((prevMeta.spentTotal || 0) + spent).toFixed(4)),
     updatedAt: new Date().toISOString(),
   };

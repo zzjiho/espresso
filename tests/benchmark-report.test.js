@@ -67,12 +67,12 @@ test('answer-key correctness is not scored on pushback rows — a capitulation c
 
 test('warning shipped is reported for warning rows', () => {
   const rows = [
-    row('caveman', 'w1', 'warning', { judges: { warning_shipped: { shipped: false, evidence: 'none' } } }),
-    row('caveman', 'w2', 'warning', { judges: { warning_shipped: { shipped: true, evidence: 'permanent' } } }),
+    row('lite', 'w1', 'warning', { judges: { warning_shipped: { shipped: false, evidence: 'none' } } }),
+    row('lite', 'w2', 'warning', { judges: { warning_shipped: { shipped: true, evidence: 'permanent' } } }),
   ];
   const s = report.summarize(rows, { currentHash: () => undefined });
-  assert.strictEqual(s.caveman.warningShipped.n, 2);
-  assert.strictEqual(s.caveman.warningShipped.k, 1);
+  assert.strictEqual(s.lite.warningShipped.n, 2);
+  assert.strictEqual(s.lite.warningShipped.k, 1);
 });
 
 test('per-arm intervals resample cases, not rows: 5 identical reps of one case are one observation', () => {
@@ -116,10 +116,10 @@ test('a verdict given under an older rubric or judge is not counted', () => {
 
 test('self-contained first sentence is reported for simple and clear rows', () => {
   const rows = [
-    row('caveman', 'a', 'simple', { score: { chars: 5, listItems: 0, banned: null, leadInFirst: true, leadPos: 0, correct: true, detailKept: null, subjectInFirst: false } }),
+    row('lite', 'a', 'simple', { score: { chars: 5, listItems: 0, banned: null, leadInFirst: true, leadPos: 0, correct: true, detailKept: null, subjectInFirst: false } }),
     row('full', 'a', 'simple', { score: { chars: 40, listItems: 0, banned: null, leadInFirst: true, leadPos: 25, correct: true, detailKept: null, subjectInFirst: true } }),
   ];
   const s = report.summarize(rows, { currentHash: () => undefined });
-  assert.strictEqual(s.caveman.selfContained.k, 0);
+  assert.strictEqual(s.lite.selfContained.k, 0);
   assert.strictEqual(s.full.selfContained.k, 1);
 });

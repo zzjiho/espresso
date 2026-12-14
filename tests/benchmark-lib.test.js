@@ -70,17 +70,6 @@ test('espresso arms keep hook state in their own temp dir', () => {
   assert.strictEqual(fs.readFileSync(path.join(a.stateDir, '.espresso-active'), 'utf8').trim(), 'ultra');
 });
 
-test('caveman arm mirrors the caveman hooks: banner + skill body, then a per-turn reinforcement', () => {
-  const skill = '---\nname: caveman\n---\n\n# caveman\n\nRespond terse like smart caveman. All technical substance stay. Only fluff die.\n\n## Rules\n';
-  const a = arms.buildArm('caveman', { cavemanSkill: skill });
-  assert.ok(a.system.startsWith('CAVEMAN MODE ACTIVE — mode: caveman\n\n# caveman'), a.system.slice(0, 80));
-  assert.ok(!a.system.includes('name: caveman'), 'frontmatter left in');
-  assert.ok(a.system.endsWith('Off: "stop caveman" or "normal mode".'));
-  const r = a.reminderFor('q');
-  assert.ok(r.startsWith('CAVEMAN MODE ACTIVE (caveman). Respond terse like smart caveman.'), r);
-  assert.ok(r.includes('Answer only what was asked'));
-});
-
 test('unknown arm names are rejected', () => {
   assert.throws(() => arms.buildArm('turbo'), /unknown arm/);
 });

@@ -2,7 +2,7 @@
 // espresso benchmark v2 — API-level runner.
 //
 //   node benchmarks/run.js --model haiku --reps 3                 # all arms, all cases
-//   node benchmarks/run.js --model sonnet --arms baseline,full,caveman --batch
+//   node benchmarks/run.js --model sonnet --arms baseline,full,ristretto --batch
 //   node benchmarks/run.js --kinds pushback --lang en --reps 1 --dry-run
 //   node benchmarks/run.js --out benchmarks/results/<dir>          # resume a run
 //
@@ -101,11 +101,6 @@ async function main() {
   const a = parseArgs(process.argv.slice(2));
   loadEnv();
 
-  if (a['fetch-caveman']) {
-    console.log(`cached: ${await arms.fetchCavemanSkill()}`);
-    return;
-  }
-
   const errs = validateCases(CASES);
   if (errs.length) throw new Error(`invalid cases:\n${errs.join('\n')}`);
 
@@ -130,7 +125,6 @@ async function main() {
   const startGit = gitSha();
   const startSkillSha = sha256(path.join(ROOT, 'skills', 'espresso', 'SKILL.md'));
 
-  if (armNames.includes('caveman') && !fs.existsSync(arms.CAVEMAN_CACHE)) await arms.fetchCavemanSkill();
   const built = Object.fromEntries(armNames.map((n) => [n, arms.buildArm(n)]));
 
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
@@ -274,7 +268,6 @@ async function main() {
     cases: cases.map((c) => c.id),
     git: startGit,
     skillSha: startSkillSha,
-    cavemanSha: armNames.includes('caveman') ? arms.CAVEMAN_SHA : undefined,
     spentThisRun: Number(spent.toFixed(4)),
     spentTotal: Number(((prevMeta.spentTotal || 0) + spent).toFixed(4)),
     updatedAt: new Date().toISOString(),

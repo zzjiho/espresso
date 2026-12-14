@@ -40,9 +40,6 @@ test('armFired checks the marker each arm must leave, and that baseline left non
   assert.strictEqual(h.armFired('baseline', d1), false, 'baseline must not see an espresso state file');
   const d2 = dir();
   assert.strictEqual(h.armFired('baseline', d2), true);
-  fs.writeFileSync(path.join(d2, '.caveman-mirror-active'), 'caveman');
-  assert.strictEqual(h.armFired('caveman', d2), true);
-  assert.strictEqual(h.armFired('baseline', d2), false);
 });
 
 test('restoreTests puts back the original test folder an agent may have edited or deleted', () => {

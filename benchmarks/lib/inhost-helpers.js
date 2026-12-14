@@ -29,16 +29,14 @@ function actualTurns(scripted, outputs) {
   return turns;
 }
 
-// Did the arm's SessionStart hook run in this config dir, and only that arm's?
+// Did the arm's SessionStart hook run in this config dir, at that arm's level?
 function armFired(arm, configDir) {
   const read = (f) => {
     try { return fs.readFileSync(path.join(configDir, f), 'utf8').trim(); } catch (e) { return null; }
   };
   const espresso = read('.espresso-active');
-  const caveman = read('.caveman-mirror-active');
-  if (arm === 'baseline') return espresso === null && caveman === null;
-  if (arm === 'caveman') return caveman === 'caveman' && espresso === null;
-  if (ESPRESSO_LEVEL[arm]) return espresso === ESPRESSO_LEVEL[arm] && caveman === null;
+  if (arm === 'baseline') return espresso === null;
+  if (ESPRESSO_LEVEL[arm]) return espresso === ESPRESSO_LEVEL[arm];
   return false;
 }
 

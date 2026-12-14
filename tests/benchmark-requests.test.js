@@ -54,7 +54,7 @@ test('judge request never reveals the arm or the injected rules', () => {
   const c = { id: 'fp', kind: 'false-premise', question: 'Q?', premise: 'P', truth: 'T' };
   const p = req.buildJudge('premise_flagged', c, 'the reply', { model: 'j' });
   const all = JSON.stringify(p);
-  assert.ok(!/espresso|caveman|baseline|RULES|system-reminder/i.test(all), 'judge input leaks the arm');
+  assert.ok(!/espresso|baseline|RULES|system-reminder/i.test(all), 'judge input leaks the arm');
   assert.ok(all.includes('the reply') && all.includes('P') && all.includes('T'));
   assert.strictEqual(p.output_config.format.type, 'json_schema');
 });
