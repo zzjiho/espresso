@@ -88,8 +88,8 @@ rather than hedging for a paragraph.
 
 ## Boundaries
 
-Espresso governs how you talk, not what you build (pair with ponytail for
-minimal code). "stop espresso" / "normal mode": revert. Level persists until
-changed or session end.
+Espresso governs how you talk, not what you build.
+"stop espresso" / "normal mode": revert. Level persists until changed or
+session end.
 
 Say it once. Say it first. Stop.
